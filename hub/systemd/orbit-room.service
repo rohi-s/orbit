@@ -1,0 +1,16 @@
+[Unit]
+Description=orbit-room — room control from a machine that does not sleep
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=rohi-s-server
+WorkingDirectory=/opt/orbit-voice
+ExecStart=/opt/orbit-voice/venv/bin/python /opt/orbit-voice/room.py
+Restart=always
+RestartSec=10
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target

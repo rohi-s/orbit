@@ -1,0 +1,150 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap">
+  <style>
+    body { margin: 0; font-family: 'Roboto Flex', Roboto, system-ui, sans-serif; }
+    a { color: #A78BFA; } a:hover { color: #7C3AED; }
+    .num { font-variant-numeric: tabular-nums; }
+  </style>
+</helmet>
+
+<div style="width: 900px; padding: 38px; background: {{page}}; color: {{fg}}; display: flex; gap: 30px; align-items: flex-start">
+
+  <div style="width: 411px; height: 830px; background: {{surface}}; border-radius: 30px; border: 1px solid {{line}}; overflow: hidden; display: flex; flex-direction: column; flex-shrink: 0; box-shadow: 0 18px 50px rgba(0,0,0,{{shadow}})">
+
+    <!-- bar with undo/redo, because the model is an append-only history -->
+    <div style="padding: 20px 18px 14px 18px; display: flex; align-items: center; gap: 12px">
+      <svg width="21" height="21" viewBox="0 0 20 20" fill="none" stroke="{{fg}}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12.4 4.6L7 10l5.4 5.4"/></svg>
+      <div style="display: flex; flex-direction: column; gap: 1px; flex-grow: 1">
+        <div style="font-size: 18px; font-weight: 700">Invoice 4821</div>
+        <div class="num" style="font-size: 12px; color: {{dim}}">3 pages · edit 7 of 7</div>
+      </div>
+      <div style="width: 44px; height: 44px; border-radius: 22px; background: {{chip}}; display: flex; align-items: center; justify-content: center">
+        <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="{{fg}}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.6h9.2a3.2 3.2 0 0 1 0 6.4H9"/><path d="M7 6.4L3.8 9.6 7 12.8"/></svg>
+      </div>
+      <div style="width: 44px; height: 44px; border-radius: 22px; background: {{chip}}; display: flex; align-items: center; justify-content: center; opacity: 0.4">
+        <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="{{fg}}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 9.6H6.8a3.2 3.2 0 0 0 0 6.4H11"/><path d="M13 6.4l3.2 3.2L13 12.8"/></svg>
+      </div>
+    </div>
+
+    <div style="flex-grow: 1; padding: 0 18px; display: flex; flex-direction: column; gap: 14px; overflow: hidden">
+
+      <!-- pages, reorderable -->
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 2px">
+          <div style="font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{dim}}">Pages · drag to reorder</div>
+          <div style="font-size: 12px; color: {{accent}}">1 recoverable</div>
+        </div>
+        <div style="display: flex; gap: 10px">
+          <sc-for list="{{pages}}" as="p" hint-placeholder-count="3">
+            <div style="width: 108px; display: flex; flex-direction: column; gap: 5px">
+              <div style="height: 140px; border-radius: 10px; background: {{p.bg}}; border: {{p.border}}; position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 5px; padding: 11px 9px">
+                <sc-for list="{{p.lines}}" as="l" hint-placeholder-count="6">
+                  <div style="height: 4px; border-radius: 2px; background: {{p.ink}}; width: {{l.w}}"></div>
+                </sc-for>
+                <sc-if value="{{p.removed}}" hint-placeholder-val="{{true}}">
+                  <div style="position: absolute; inset: 0; background: rgba(0,0,0,0.62); display: flex; align-items: center; justify-content: center">
+                    <div style="font-size: 11.5px; font-weight: 700; color: #ffffff">Removed</div>
+                  </div>
+                </sc-if>
+              </div>
+              <div style="display: flex; align-items: center; gap: 5px">
+                <div class="num" style="font-size: 11.5px; color: {{dim}}">{{p.n}}</div>
+                <div style="font-size: 11px; color: {{p.confColor}}">{{p.conf}}</div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <!-- recognised text, with a correction shown as a correction -->
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{dim}}; padding: 0 2px">Recognised text · page 1</div>
+        <div style="border-radius: 16px; padding: 15px; background: {{card}}; display: flex; flex-direction: column; gap: 10px">
+          <div style="font-size: 14px; line-height: 1.7; color: {{fg}}">
+            ORBIT SCANNER TEST The quick <span style="background: {{accentSoft}}; border-radius: 4px; padding: 1px 4px; color: {{accent}}; font-weight: 700">brown</span> fox jumps over the lazy dog. Invoice <span class="num">4821</span> Total <span class="num">B00</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; padding-top: 2px; border-top: 1px solid {{line}}">
+            <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="{{accent}}" stroke-width="1.7" stroke-linecap="round"><path d="M4 10.4l3.4 3.4L16 5.2"/></svg>
+            <div style="font-size: 12px; color: {{dim}}">corrected <span class="num" style="color: {{fg}}">beown</span> → <span class="num" style="color: {{fg}}">brown</span>, survives re-recognition</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- mean confidence, stated honestly -->
+      <div style="border-radius: 16px; padding: 14px 15px; background: {{warnSoft}}; display: flex; gap: 11px; align-items: flex-start">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#d29922" stroke-width="1.7" stroke-linecap="round" style="flex-shrink: 0; margin-top: 1px"><path d="M10 3.4l7 12.2H3z"/><path d="M10 8v3.2M10 13.4v.01"/></svg>
+        <div style="font-size: 12.5px; color: {{fg}}; line-height: 1.55">Mean confidence <span class="num" style="font-weight: 700">37</span> on page 3 — handwriting. The words are kept but flagged; nothing pretends this is clean text.</div>
+      </div>
+
+    </div>
+
+    <!-- export -->
+    <div style="padding: 14px 18px 20px 18px; display: flex; gap: 10px">
+      <div style="flex-grow: 1; min-height: 52px; border-radius: 26px; background: {{accent}}; display: flex; align-items: center; justify-content: center; gap: 9px">
+        <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v9.2M6.4 8.8L10 12.4l3.6-3.6M3.8 16.4h12.4"/></svg>
+        <div style="font-size: 14.5px; font-weight: 700; color: #ffffff">Export PDF</div>
+      </div>
+      <div style="width: 52px; height: 52px; border-radius: 26px; background: {{chip}}; display: flex; align-items: center; justify-content: center">
+        <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="{{fg}}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.4 6.6h11.2M7.6 6.6V4.4h4.8v2.2M5.8 6.6l.8 9.2h6.8l.8-9.2"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 18px; padding-top: 8px; max-width: 380px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <div style="font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: {{dim}}">Document editor</div>
+      <div style="font-size: 26px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2">A front end onto<br>operations that exist</div>
+    </div>
+    <div style="font-size: 13.5px; color: {{dim}}; line-height: 1.65">Every control here maps to an operation already built and tested — reorder, remove, restore, re-recognise, correct a word, undo, export. Nothing on this screen needs new backend work.</div>
+    <div style="display: flex; flex-direction: column; gap: 11px">
+      <div style="display: flex; gap: 10px"><div style="width: 3px; border-radius: 2px; background: {{accent}}; flex-shrink: 0"></div><div style="font-size: 13px; color: {{dim}}; line-height: 1.6"><strong style="color: {{fg}}">Undo is a stack, not a toggle.</strong> The history is append-only, so redo is real.</div></div>
+      <div style="display: flex; gap: 10px"><div style="width: 3px; border-radius: 2px; background: {{accent}}; flex-shrink: 0"></div><div style="font-size: 13px; color: {{dim}}; line-height: 1.6"><strong style="color: {{fg}}">A removed page stays recoverable</strong> and says so, rather than vanishing.</div></div>
+      <div style="display: flex; gap: 10px"><div style="width: 3px; border-radius: 2px; background: {{accent}}; flex-shrink: 0"></div><div style="font-size: 13px; color: {{dim}}; line-height: 1.6"><strong style="color: {{fg}}">Corrections outlive re-recognition.</strong> They live in the history, not in the words file that gets rewritten.</div></div>
+      <div style="display: flex; gap: 10px"><div style="width: 3px; border-radius: 2px; background: #d29922; flex-shrink: 0"></div><div style="font-size: 13px; color: {{dim}}; line-height: 1.6"><strong style="color: {{fg}}">Confidence is shown, not hidden.</strong> Handwriting scores in the 30s and the screen admits it.</div></div>
+    </div>
+    <div style="font-size: 12.5px; color: {{faint}}; line-height: 1.6; padding-top: 4px">Page thumbnails are abstracted to text lines rather than fake document images — a placeholder beats a bad imitation of the real scan.</div>
+  </div>
+
+</div>
+</x-dc>
+<script data-dc-script data-props='{"dark":{"editor":"boolean","default":true}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const d = this.props.dark ?? true;
+    const fg = d ? '#e8e3ee' : '#1c1a20';
+    const dim = d ? '#a09aa9' : '#6b6672';
+    const accent = d ? '#A78BFA' : '#7C3AED';
+    const ink = d ? 'rgba(255,255,255,0.26)' : 'rgba(0,0,0,0.22)';
+    const sheet = d ? 'rgba(255,255,255,0.06)' : '#ffffff';
+    const w = ['86%', '94%', '62%', '90%', '48%', '78%'];
+    const lines = w.map((x) => ({ w: x }));
+    return {
+      page: d ? '#111013' : '#eae6ef',
+      surface: d ? '#17151b' : '#fdfbff',
+      card: d ? '#211e29' : '#f3eff8',
+      chip: d ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)',
+      line: d ? 'rgba(255,255,255,0.09)' : 'rgba(0,0,0,0.09)',
+      shadow: d ? '0.6' : '0.14',
+      accentSoft: d ? 'rgba(167,139,250,0.20)' : 'rgba(124,58,237,0.13)',
+      warnSoft: d ? 'rgba(210,153,34,0.14)' : 'rgba(210,153,34,0.13)',
+      faint: d ? '#5b5764' : '#8a8593',
+      fg, dim, accent,
+      pages: [
+        { n: '1', conf: 'conf 61', confColor: '#3fb950', bg: sheet, border: '2px solid ' + accent, ink, lines, removed: false },
+        { n: '2', conf: 'conf 48', confColor: dim,       bg: sheet, border: '1px solid ' + (d ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.10)'), ink, lines, removed: true },
+        { n: '3', conf: 'conf 37', confColor: '#d29922', bg: sheet, border: '1px solid ' + (d ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.10)'), ink, lines, removed: false },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

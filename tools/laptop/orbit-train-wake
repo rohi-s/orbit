@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Pull the hub's recordings, fold them into the corpus, retrain, and stage the model.
+#
+# Safe to run repeatedly: fold-and-train.py rebuilds the positive features from the pristine
+# synthetic base every time rather than appending, so running it twice does not double a slice.
+set -euo pipefail
+W="$HOME/orbit-references/wakeword-training"
+
+mkdir -p "$W/hey_orbit_real"
+rsync -az --info=stats1 youruser@192.168.1.10:wake-recordings/ "$W/hey_orbit_real/"
+echo "  corpus of real samples: $(ls "$W/hey_orbit_real"/*.wav 2>/dev/null | wc -l)"
+
+# PYTHONPATH, not sys.path.insert: shims/sitecustomize.py is imported by `site` at interpreter
+# startup, so a path added from inside fold-and-train.py comes far too late to matter — and the
+# training stages run as subprocesses anyway, which only an environment variable reaches. Without
+# this the shim silently never loads, and the run dies on whichever library moved most recently
+# (SciPy 1.18 removing `sph_harm`, most recently).
+export PYTHONPATH="$W/shims${PYTHONPATH:+:$PYTHONPATH}"
+
+cd "$W" && python3 fold-and-train.py
+
+echo
+echo "Trained. Compare before deploying:"
+echo "  python3 $W/score-wake.py"
+echo "Deploy with:"
+echo "  scp $W/models/hey_orbit.onnx youruser@192.168.1.10:/tmp/ && \\"
+echo "  ssh youruser@192.168.1.10 'sudo install -m644 /tmp/hey_orbit.onnx /opt/orbit-voice/models/ && sudo systemctl restart orbit-wake'"

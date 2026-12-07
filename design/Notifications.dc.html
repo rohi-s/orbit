@@ -1,0 +1,131 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap">
+  <style>
+    body { margin: 0; font-family: 'Roboto Flex', Roboto, system-ui, sans-serif; }
+    a { color: #A78BFA; } a:hover { color: #7C3AED; }
+    .num { font-variant-numeric: tabular-nums; }
+  </style>
+</helmet>
+
+<div style="width: 880px; padding: 38px; background: {{page}}; color: {{fg}}; display: flex; flex-direction: column; gap: 24px">
+
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <div style="font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: {{dim}}">Notifications, on the phone</div>
+    <div style="font-size: 28px; font-weight: 700; letter-spacing: -0.02em">Only what Android does not already do</div>
+    <div style="font-size: 13.5px; color: {{dim}}; max-width: 640px; line-height: 1.6">No call notification and no media notification: Android's own are better and a second copy is just noise in the shade. What is left is the work only Orbit can do — mirroring another device's notifications, and confirming that a transfer landed.</div>
+  </div>
+
+  <div style="display: flex; gap: 26px; align-items: flex-start">
+    <div style="width: 411px; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0">
+
+      <div style="font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; color: {{dim}}; padding: 0 4px">The ongoing notice — collapsed</div>
+      <div style="border-radius: 18px; padding: 10px 14px; background: {{quiet}}; display: flex; align-items: center; gap: 10px; min-height: 44px">
+        <div style="width: 7px; height: 7px; border-radius: 4px; background: #3fb950; flex-shrink: 0"></div>
+        <div style="font-size: 13px; color: {{fg}}">rohi-s</div>
+        <div class="num" style="font-size: 12px; color: {{dim}}">Wi-Fi · 3ms</div>
+        <div style="flex-grow: 1"></div>
+        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="{{dim}}" stroke-width="1.7" stroke-linecap="round"><path d="M5.6 8.2L10 12.6l4.4-4.4"/></svg>
+      </div>
+
+      <div style="font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; color: {{dim}}; padding: 6px 4px 0 4px">Expanded, only when pulled</div>
+      <div style="border-radius: 18px; padding: 13px 15px; background: {{quiet}}; display: flex; flex-direction: column; gap: 11px">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <div style="width: 7px; height: 7px; border-radius: 4px; background: #3fb950; flex-shrink: 0"></div>
+          <div style="font-size: 13px; color: {{fg}}">Linked to rohi-s</div>
+          <div class="num" style="font-size: 12px; color: {{dim}}">87% · 41 MB</div>
+        </div>
+        <div style="display: flex; gap: 8px">
+          <div style="min-height: 44px; display: flex; align-items: center; padding: 0 16px; border-radius: 999px; background: {{soft}}; font-size: 12.5px; font-weight: 700; color: {{fg}}">Send clipboard</div>
+          <div style="min-height: 44px; display: flex; align-items: center; padding: 0 16px; border-radius: 999px; background: {{soft}}; font-size: 12.5px; font-weight: 700; color: {{fg}}">Mirror</div>
+        </div>
+      </div>
+
+      <div style="font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; color: {{dim}}; padding: 6px 4px 0 4px">The rest</div>
+
+      <sc-for list="{{notifs}}" as="n" hint-placeholder-count="6">
+        <div style="border-radius: 22px; padding: 15px 16px; background: {{n.bg}}; border: {{n.border}}; display: flex; flex-direction: column; gap: 11px">
+          <div style="display: flex; align-items: center; gap: 9px">
+            <div style="width: 21px; height: 21px; border-radius: 11px; background: {{n.dot}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+              <div style="width: 7px; height: 7px; border-radius: 4px; background: {{n.dotInk}}"></div>
+            </div>
+            <div style="font-size: 12px; font-weight: 700; color: {{n.appInk}}">{{n.app}}</div>
+            <div class="num" style="font-size: 11.5px; color: {{dim}}">{{n.when}}</div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 3px">
+            <div style="font-size: 15px; font-weight: 700; color: {{fg}}; line-height: 1.3">{{n.title}}</div>
+            <div style="font-size: 13px; color: {{dim}}; line-height: 1.45">{{n.body}}</div>
+          </div>
+          <sc-if value="{{n.hasBar}}" hint-placeholder-val="{{true}}">
+            <div style="height: 4px; border-radius: 2px; background: {{track}}; position: relative">
+              <div style="position: absolute; left: 0; top: 0; bottom: 0; width: {{n.barPct}}; background: {{accent}}; border-radius: 2px"></div>
+            </div>
+          </sc-if>
+          <sc-if value="{{n.hasActions}}" hint-placeholder-val="{{true}}">
+            <div style="display: flex; gap: 8px">
+              <sc-for list="{{n.actions}}" as="a" hint-placeholder-count="2">
+                <div style="min-height: 44px; display: flex; align-items: center; padding: 0 18px; border-radius: 999px; background: {{a.bg}}; font-size: 13px; font-weight: 700; color: {{a.fg}}">{{a.label}}</div>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 14px; padding-top: 6px; max-width: 370px">
+      <div style="display: flex; gap: 10px"><div style="width: 3px; border-radius: 2px; background: #3fb950; flex-shrink: 0"></div><div style="font-size: 13px; color: {{dim}}; line-height: 1.6"><strong style="color: {{fg}}">The link notice collapses to one line.</strong> It is a status light, not news — low importance, no sound, no vibration. Raising its importance to make its buttons reachable would make it buzz, which is the wrong trade.</div></div>
+      <div style="display: flex; gap: 10px"><div style="width: 3px; border-radius: 2px; background: {{accent}}; flex-shrink: 0"></div><div style="font-size: 13px; color: {{dim}}; line-height: 1.6"><strong style="color: {{fg}}">No call or media notification.</strong> Android already owns both and does them well. A duplicate would compete with the real one for the same tap.</div></div>
+      <div style="display: flex; gap: 10px"><div style="width: 3px; border-radius: 2px; background: {{accent}}; flex-shrink: 0"></div><div style="font-size: 13px; color: {{dim}}; line-height: 1.6"><strong style="color: {{fg}}">Mirrored notifications are the point.</strong> A message that arrived on the other device is the one thing no native notification can show you.</div></div>
+      <div style="display: flex; gap: 10px"><div style="width: 3px; border-radius: 2px; background: {{dim}}; flex-shrink: 0"></div><div style="font-size: 13px; color: {{dim}}; line-height: 1.6"><strong style="color: {{fg}}">Clipboard confirms.</strong> Without it, a sync that worked and one that failed look identical.</div></div>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+<script data-dc-script data-props='{"dark":{"editor":"boolean","default":true}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const d = this.props.dark ?? true;
+    const fg = d ? '#e8e3ee' : '#1c1a20';
+    const dim = d ? '#a09aa9' : '#6b6672';
+    const accent = d ? '#A78BFA' : '#7C3AED';
+    const card = d ? '#1f1c25' : '#ffffff';
+    const soft = d ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.06)';
+    const vio = d ? 'rgba(167,139,250,0.22)' : 'rgba(124,58,237,0.14)';
+    const none = 'none';
+    return {
+      page: d ? '#111013' : '#eae6ef',
+      quiet: d ? 'rgba(255,255,255,0.045)' : 'rgba(0,0,0,0.03)', soft,
+      fg, dim, accent, track: d ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.12)',
+      notifs: [
+
+
+        { app: 'Orbit · file', when: '1m', title: 'scan_04.pdf', body: 'Arrived from the laptop · 4.8 MB',
+          bg: card, border: none, dot: vio, dotInk: accent, appInk: dim,
+          hasBar: false, barPct: '0%', hasActions: true,
+          actions: [{ label: 'Open', bg: vio, fg: accent }, { label: 'Share', bg: soft, fg }] },
+
+        { app: 'Orbit · clipboard', when: '2m', title: '“documentation”', body: 'Now on the laptop clipboard — paste anywhere',
+          bg: card, border: none, dot: vio, dotInk: accent, appInk: dim,
+          hasBar: false, barPct: '0%', hasActions: false, actions: [] },
+
+        { app: 'WhatsApp · mirrored', when: '4m', title: 'Shubhi', body: 'are you coming home for dinner?',
+          bg: card, border: none, dot: 'rgba(37,211,102,0.22)', dotInk: '#25D366', appInk: dim,
+          hasBar: false, barPct: '0%', hasActions: true,
+          actions: [{ label: 'Reply', bg: vio, fg: accent }, { label: 'Mark read', bg: soft, fg }] },
+
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

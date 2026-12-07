@@ -1,0 +1,38 @@
+[Unit]
+Description=orbit-brain — the local language model the voice assistant falls through to
+After=network-online.target
+
+[Service]
+Type=simple
+# `--load-mode mmap+mlock`, NOT `--mlock`. This build renamed it, and the old spelling is rejected
+# outright — which systemd turned into a silent crash-loop: 122 restarts with nothing in the journal,
+# because the parser exits before any logging is set up. Running the binary by hand printed
+# `error: invalid argument: --mlock` in one line.
+#
+# Keeping it resident is not optional on this machine. The hub boots from a spinning disk (the SSD died), and a
+# 2 GB model paged out between questions would have to be faulted back in before the first token —
+# the same failure the laptop's sidecar hit, where "voice is slow" turned out to be disk.
+#
+# -c 2048: a companion's context is one exchange plus a little room state, not a document. A larger
+# window costs KV cache RAM on a 7 GB machine for nothing.
+#
+# -t 4, NOT 6, and this is a measured correction.
+#
+# Six threads is faster in isolation and wrong in place: Whisper runs on the same box and
+# transcription went from a steady 1.8 s to **6.4 s and 18.6 s** while the model was generating.
+# At 18 s the capture had already hit its 8 s ceiling and Whisper returned
+# "Don't forget to like, comment, subscribe and share!" — its classic hallucination when it is
+# starved and handed noise. Leaving two cores for the ear costs the brain a little speed and
+# stops it eating the thing that feeds it.
+#
+# Loopback only. There is no authentication in front of it and it is not the daemon's job to add one.
+ExecStart=/home/rohi-s-server/llama.cpp/build/bin/llama-server \
+  --model /home/rohi-s-server/models/qwen2.5-3b-instruct-q4_k_m.gguf \
+  --host 127.0.0.1 --port 8899 \
+  --ctx-size 2048 --threads 4 --load-mode mmap+mlock
+Restart=on-failure
+RestartSec=5s
+LimitMEMLOCK=infinity
+
+[Install]
+WantedBy=multi-user.target

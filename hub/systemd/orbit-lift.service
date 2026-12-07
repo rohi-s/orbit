@@ -1,0 +1,14 @@
+[Unit]
+Description=orbit-lift — the workout log, viewable from anywhere
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+User=rohi-s-server
+WorkingDirectory=/opt/orbit-voice
+ExecStart=/opt/orbit-voice/venv/bin/python /opt/orbit-voice/lift_server.py
+Restart=always
+RestartSec=10
+MemoryMax=256M
+[Install]
+WantedBy=multi-user.target

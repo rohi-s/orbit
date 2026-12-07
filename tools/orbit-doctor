@@ -1,0 +1,243 @@
+#!/usr/bin/env python3
+"""orbit-doctor — is every part of Orbit working, and if not, which part and why?
+
+    orbit-doctor            check everything, a few seconds
+    orbit-doctor -v         also print the raw values each verdict was drawn from
+
+Exits 0 if everything is healthy, 1 if anything is broken. Warnings do not fail it.
+
+WHY THIS EXISTS
+
+Orbit is five systems — the laptop daemon, the phone link, the hub's voice pipeline, the relay board
+and the LED node — and every failure in the week this was written was diagnosed one query at a time,
+often by asking the wrong question first:
+
+  * Wake detection died for hours. Every counter said healthy; the microphone was reading a pin with
+    nothing on it, delivering a steady rms 400 of its own hiss.
+  * Remote unlock failed after a long sleep. The phone was still *paired*, so it looked fine — but the
+    session was a dead socket, and the challenge timed out 25 s later into nothing.
+  * The daemon was reported as having no logs and no service unit, because it was looked for under
+    the name `orbitd`. It is `orbit-daemon.service`, and the logs were there the whole time.
+
+Each of those is one line below. The checks are ordered so the first failure named is usually the
+cause of the ones after it: nothing on the hub matters if the hub is unreachable.
+
+Stdlib only, every network call bounded, and it runs its checks concurrently — so it is safe to run
+on a laptop that is already struggling, and it cannot hang.
+"""
+import json
+import subprocess
+import os
+import sys
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+
+HUB = "youruser@" + os.environ.get("ORBIT_HUB", "192.168.1.10")
+RELAY = os.environ.get("ORBIT_ESP", "192.168.1.20")
+NODE = os.environ.get("ORBIT_WLED", "192.168.1.30")
+TIMEOUT = 5
+
+VERBOSE = "-v" in sys.argv
+OK, WARN, FAIL = "ok", "warn", "fail"
+MARK = {OK: "\033[32m✓\033[0m", WARN: "\033[33m!\033[0m", FAIL: "\033[31m✗\033[0m"}
+if not sys.stdout.isatty():
+    MARK = {OK: "ok  ", WARN: "WARN", FAIL: "FAIL"}
+
+
+def sh(cmd, timeout=TIMEOUT):
+    try:
+        r = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=timeout)
+        return r.returncode, r.stdout.strip()
+    except subprocess.TimeoutExpired:
+        return 124, ""
+
+
+def http_json(url):
+    try:
+        with urllib.request.urlopen(url, timeout=TIMEOUT) as r:
+            return json.loads(r.read().decode("utf-8", "replace"))
+    except Exception:
+        return None
+
+
+def hub(cmd):
+    """Run on the hub. BatchMode: never stop to ask for a password."""
+    return sh(f"ssh -o BatchMode=yes -o ConnectTimeout={TIMEOUT} {HUB} {json.dumps(cmd)}",
+              timeout=TIMEOUT + 4)
+
+
+# ── checks: each returns (status, headline, detail, fix) ────────────────────────────────────────
+
+def check_daemon():
+    rc, st = sh("systemctl --user is-active orbit-daemon.service")
+    if st != "active":
+        return FAIL, "not running", f"orbit-daemon.service is {st or 'unknown'}", \
+            "systemctl --user start orbit-daemon; journalctl --user -u orbit-daemon -n 30"
+    rc, _ = sh("orbitctl ping")
+    if rc != 0:
+        return FAIL, "running but not answering", "the unit is active, orbitctl ping failed", \
+            "systemctl --user restart orbit-daemon"
+    return OK, "running and answering", "orbit-daemon.service active, ping ok", None
+
+
+def check_phone():
+    _, peers = sh("orbitctl peers")
+    _, sessions = sh("orbitctl sessions")
+    paired = "phone" in peers or bool(peers.strip())
+    live = bool(sessions.strip())
+    if not paired:
+        return FAIL, "no phone paired", "orbitctl peers is empty", "pair from the phone app"
+    if not live:
+        # The case that looked healthy for a week: still paired, no live session. Anything sent to
+        # the phone now fails, and a remote unlock times out rather than being refused.
+        return FAIL, "paired but NOT connected", \
+            "the phone is known but has no live session — messages to it will time out", \
+            "open the Orbit app on the phone, or toggle its Wi-Fi"
+    return OK, "connected", sessions.splitlines()[0] if sessions else "", None
+
+
+def check_speaker():
+    _, st = sh("systemctl --user is-active orbit-speaker.service")
+    if st != "active":
+        return WARN, "not running", "voice replies will not be heard on this laptop", \
+            "systemctl --user start orbit-speaker"
+    return OK, "running", "orbit-speaker.service active", None
+
+
+def check_hub_reachable():
+    rc, out = hub("echo up")
+    if out != "up":
+        return FAIL, "unreachable", f"ssh to {HUB} failed (rc {rc})", \
+            "is the hub powered and on the network? ping 192.168.1.10"
+    return OK, "reachable", HUB, None
+
+
+def check_voice():
+    _, st = hub("systemctl is-active orbit-wake")
+    if st != "active":
+        return FAIL, "service down", f"orbit-wake is {st or 'unknown'}", \
+            "ssh hub; sudo systemctl restart orbit-wake; journalctl -u orbit-wake -n 30"
+    _, raw = hub("curl -s -m 4 http://127.0.0.1:8771/health")
+    try:
+        h = json.loads(raw)
+    except Exception:
+        return FAIL, "service up, health endpoint silent", "no JSON from :8771/health", \
+            "ssh hub; journalctl -u orbit-wake -n 40"
+    if not h.get("model_ready"):
+        return FAIL, "wake model not loaded", json.dumps(h)[:120], "ssh hub; journalctl -u orbit-wake -n 40"
+    if not h.get("stream_ok"):
+        return FAIL, "no audio arriving", "stream_ok is false — the capture pipeline is not running", \
+            "ssh hub; sudo systemctl restart orbit-wake"
+    return OK, f"listening for '{h.get('wake', '?')}'", \
+        f"model ready, stream ok, {h.get('detections', 0)} detections since start", None
+
+
+def check_mic():
+    _, raw = hub("curl -s -m 4 http://127.0.0.1:8771/health")
+    try:
+        h = json.loads(raw)
+    except Exception:
+        return WARN, "cannot read", "voice health unavailable (see voice check)", None
+    floor, thr = h.get("noise_floor"), h.get("speech_thr")
+    live = h.get("mic_live")
+    detail = f"noise floor {floor}, speech gate {thr}, 10-min variation {h.get('mic_var_10m')}"
+    # mic_live only gets a verdict after ten minutes of data. Before that, say nothing rather than
+    # raise an alarm: over a short window an empty room is as flat as a dead input.
+    if live is False:
+        return FAIL, "input looks dead", detail + \
+            " — the level barely moves, which is what a disconnected pin does", \
+            "check the headset jack; on the hub: amixer -c 0 sget 'Input Source' (should be Headset Mic)"
+    if floor is not None and floor > 800:
+        return WARN, "room very loud", detail + " — quiet speech may not register", None
+    return OK, "live", detail, None
+
+
+def check_brain():
+    _, raw = hub("curl -s -m 4 http://127.0.0.1:8899/health")
+    if '"ok"' not in raw:
+        return WARN, "not answering", "llama-server :8899 silent — conversation falls back to 'Sorry?'", \
+            "ssh hub; sudo systemctl restart orbit-brain"
+    return OK, "answering", "llama-server :8899 ok", None
+
+
+def check_relays():
+    st = http_json(f"http://{RELAY}/api/state")
+    status = http_json(f"http://{RELAY}/api/status")
+    if st is None and status is None:
+        return FAIL, "unreachable", f"no answer from {RELAY}", \
+            "is the relay board powered? its address may have changed (check the router)"
+    if st is None:
+        return WARN, "up, but no relay state", f"{RELAY}/api/status answers, /api/state does not", None
+    relays = st.get("relays", [])
+    names = ("main", "night", "fan")
+    shown = ", ".join(f"{n} {'on' if v else 'off'}" for n, v in zip(names, relays))
+    if st.get("src") != "measured":
+        # "intended" means the board is reporting what it was told, not what the mains sense sees —
+        # i.e. the Arduino behind it is not answering.
+        return WARN, "state not measured", f"src={st.get('src')} — the Arduino is not reporting mains state", \
+            "the Arduino may need a reset: curl http://192.168.1.20/api/avrReset"
+    extra = ""
+    if status:
+        extra = f"; wifi {status.get('rssi')} dBm, stagger {status.get('stag')} ms"
+    return OK, shown, f"measured {st.get('age_ms')} ms ago, fan speed {st.get('fan')}{extra}", None
+
+
+def check_node():
+    s = http_json(f"http://{NODE}/api/status")
+    if s is None:
+        return FAIL, "unreachable", f"no answer from {NODE}", \
+            "is the LED controller powered? its address may have changed"
+    rssi = s.get("wifi", {}).get("rssi")
+    heap = s.get("heap_free")
+    detail = f"up {s.get('uptime_s')} s, {s.get('boots')} boots, wifi {rssi} dBm, {heap} B heap free"
+    if isinstance(rssi, (int, float)) and rssi < -80:
+        # Recorded, not guessed: this board browns out and drops OTA below about -80 dBm while
+        # driving 99 LEDs.
+        return WARN, "weak signal", detail + " — OTA and streaming get unreliable below -80 dBm", None
+    return OK, "up", detail, None
+
+
+# ── run ─────────────────────────────────────────────────────────────────────────────────────────
+
+SECTIONS = [
+    ("laptop", [("daemon", check_daemon), ("phone link", check_phone), ("speaker", check_speaker)]),
+    ("hub", [("reachable", check_hub_reachable), ("voice", check_voice), ("microphone", check_mic),
+             ("brain", check_brain)]),
+    ("room", [("relay board", check_relays), ("LED controller", check_node)]),
+]
+
+
+def main():
+    jobs = [(sec, name, fn) for sec, checks in SECTIONS for name, fn in checks]
+    with ThreadPoolExecutor(max_workers=len(jobs)) as pool:
+        futures = {(sec, name): pool.submit(fn) for sec, name, fn in jobs}
+
+    worst = OK
+    fixes = []
+    for sec, checks in SECTIONS:
+        print(f"\n  {sec}")
+        for name, _ in checks:
+            try:
+                status, head, detail, fix = futures[(sec, name)].result()
+            except Exception as e:
+                status, head, detail, fix = FAIL, "check crashed", f"{type(e).__name__}: {e}", None
+            print(f"    {MARK[status]} {name:<15} {head}")
+            if VERBOSE or status != OK:
+                print(f"      {detail}")
+            if fix and status != OK:
+                fixes.append((name, fix))
+            if status == FAIL:
+                worst = FAIL
+            elif status == WARN and worst == OK:
+                worst = WARN
+
+    if fixes:
+        print("\n  what to try")
+        for name, fix in fixes:
+            print(f"    {name}: {fix}")
+    print()
+    sys.exit(1 if worst == FAIL else 0)
+
+
+if __name__ == "__main__":
+    main()

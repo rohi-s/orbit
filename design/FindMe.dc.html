@@ -1,0 +1,110 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap">
+  <style>
+    body { margin: 0; font-family: 'Roboto Flex', Roboto, system-ui, sans-serif; }
+    a { color: #A78BFA; } a:hover { color: #7C3AED; }
+    .num { font-variant-numeric: tabular-nums; }
+  </style>
+</helmet>
+
+<div style="width: 880px; padding: 38px; background: #111013; color: #f2f0f5; display: flex; gap: 32px; align-items: flex-start">
+
+  <!-- the phone, full screen -->
+  <div style="width: 411px; height: 800px; border-radius: 30px; overflow: hidden; flex-shrink: 0; background: #08070a; display: flex; flex-direction: column; box-shadow: 0 18px 50px rgba(0,0,0,0.6); position: relative">
+
+    <div style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding: 40px 32px">
+      <!-- pulsing ring, drawn as concentric strokes so the still form is legible too -->
+      <div style="width: 168px; height: 168px; border-radius: 84px; border: 1px solid rgba(167,139,250,0.18); display: flex; align-items: center; justify-content: center">
+        <div style="width: 124px; height: 124px; border-radius: 62px; border: 1px solid rgba(167,139,250,0.32); display: flex; align-items: center; justify-content: center">
+          <div style="width: 80px; height: 80px; border-radius: 40px; background: rgba(167,139,250,0.16); display: flex; align-items: center; justify-content: center">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 9.4c0-4.3 3.5-7.8 7.8-7.8s7.8 3.5 7.8 7.8"/><path d="M6.6 11v4.2M17.4 11v4.2"/><rect x="4" y="10.4" width="4" height="6.6" rx="2"/><rect x="16" y="10.4" width="4" height="6.6" rx="2"/><path d="M12 22.4v-3.2"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+        <div style="font-size: 25px; font-weight: 700; letter-spacing: -0.01em">Orbit is ringing this phone</div>
+        <div style="font-size: 14px; color: #9d99a6; line-height: 1.55; max-width: 300px">Your laptop asked this phone to make a noise so you could find it.</div>
+      </div>
+    </div>
+
+    <!-- slide to stop -->
+    <div style="padding: 0 24px 42px 24px; display: flex; flex-direction: column; gap: 14px">
+      <div style="height: 64px; border-radius: 32px; background: rgba(255,255,255,0.07); position: relative; overflow: hidden">
+        <div style="position: absolute; left: 0; top: 0; bottom: 0; width: {{fillPct}}; background: {{fillColor}}; border-radius: 32px"></div>
+        <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center">
+          <div style="font-size: 14px; font-weight: 700; color: {{hintColor}}">{{hint}}</div>
+        </div>
+        <div onClick="{{nudge}}" style="cursor: pointer; position: absolute; top: 6px; left: {{knobLeft}}; width: 52px; height: 52px; border-radius: 26px; background: {{knobBg}}; display: flex; align-items: center; justify-content: center">
+          <svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="{{knobInk}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.4 4.6L12.8 10l-5.4 5.4"/></svg>
+        </div>
+      </div>
+      <div class="num" style="font-size: 11.5px; color: #55525c; text-align: center">{{progressText}}</div>
+    </div>
+
+    <sc-if value="{{done}}" hint-placeholder-val="{{true}}">
+      <div style="position: absolute; inset: 0; background: rgba(8,7,10,0.94); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px">
+        <div style="width: 62px; height: 62px; border-radius: 31px; background: rgba(63,185,80,0.18); display: flex; align-items: center; justify-content: center">
+          <svg width="27" height="27" viewBox="0 0 20 20" fill="none" stroke="#3fb950" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 10.4l3.6 3.6 7.2-7.6"/></svg>
+        </div>
+        <div style="font-size: 18px; font-weight: 700">Stopped</div>
+        <div onClick="{{reset}}" style="cursor: pointer; font-size: 13px; color: #A78BFA; padding: 10px 20px; border-radius: 999px; background: rgba(167,139,250,0.14)">Ring again</div>
+      </div>
+    </sc-if>
+  </div>
+
+  <!-- rationale -->
+  <div style="display: flex; flex-direction: column; gap: 18px; padding-top: 8px; max-width: 370px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <div style="font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #9d99a6">Find my phone</div>
+      <div style="font-size: 26px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2">A slide, because a<br>button gets pressed</div>
+    </div>
+    <div style="font-size: 13.5px; color: #9d99a6; line-height: 1.65">This screen exists for a phone you have just found — down the side of a sofa, face-down, making a noise. Whatever is pressing against it would hit a button and silence the ring before you got to it. A deliberate slide cannot happen by accident.</div>
+    <div style="display: flex; flex-direction: column; gap: 11px">
+      <div style="display: flex; gap: 10px"><div style="width: 3px; border-radius: 2px; background: #A78BFA; flex-shrink: 0"></div><div style="font-size: 13px; color: #9d99a6; line-height: 1.6"><strong style="color: #f2f0f5">Commits at 70%.</strong> Not 100% — people fail to reach the end and decide it is broken. Not 50% — that is a plausible accidental drag.</div></div>
+      <div style="display: flex; gap: 10px"><div style="width: 3px; border-radius: 2px; background: #A78BFA; flex-shrink: 0"></div><div style="font-size: 13px; color: #9d99a6; line-height: 1.6"><strong style="color: #f2f0f5">Back does nothing.</strong> A phone face-up in a bag with something on the navigation area would otherwise silence itself.</div></div>
+      <div style="display: flex; gap: 10px"><div style="width: 3px; border-radius: 2px; background: #A78BFA; flex-shrink: 0"></div><div style="font-size: 13px; color: #9d99a6; line-height: 1.6"><strong style="color: #f2f0f5">Appears over the lock screen</strong> and wakes a dark panel. A lost phone is a locked phone.</div></div>
+      <div style="display: flex; gap: 10px"><div style="width: 3px; border-radius: 2px; background: #3fb950; flex-shrink: 0"></div><div style="font-size: 13px; color: #9d99a6; line-height: 1.6"><strong style="color: #f2f0f5">Rings on the phone's own speaker</strong> even with a Bluetooth headset connected — otherwise it plays on the laptop you are already sitting at.</div></div>
+    </div>
+    <div style="font-size: 12.5px; color: #55525c; line-height: 1.6; padding-top: 4px">Concentric rings rather than an animated pulse: with reduced motion the still form has to stay legible, which is the rule already in the shipped indicator.</div>
+  </div>
+
+</div>
+</x-dc>
+<script data-dc-script data-props='{"progress":{"editor":"range","default":0,"min":0,"max":100,"step":5,"unit":"%"}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { p: null, done: false }; }
+  renderVals() {
+    const p = this.state.p === null ? (this.props.progress ?? 0) : this.state.p;
+    const committed = p >= 70;
+    const travel = 411 - 48 - 52 - 12;
+    return {
+      fillPct: p + '%',
+      fillColor: committed ? 'rgba(63,185,80,0.28)' : 'rgba(167,139,250,0.20)',
+      knobLeft: Math.round((p / 100) * travel) + 6 + 'px',
+      knobBg: committed ? '#3fb950' : '#A78BFA',
+      knobInk: '#ffffff',
+      hint: committed ? 'Release to stop' : 'Slide to stop',
+      hintColor: committed ? '#8fe0a2' : '#b9b4c2',
+      progressText: p === 0 ? 'tap the knob to slide it' : p + '% · commits at 70%',
+      done: this.state.done,
+      nudge: () => {
+        const next = Math.min(100, p + 25);
+        if (next >= 70) this.setState({ p: 100, done: true });
+        else this.setState({ p: next });
+      },
+      reset: () => this.setState({ p: 0, done: false }),
+    };
+  }
+}
+</script>
+</body>
+</html>

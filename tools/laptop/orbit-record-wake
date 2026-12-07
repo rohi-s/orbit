@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Record real samples of "Hey Orbit" on the hub's own microphone.
+#
+# Runs on the hub because that is where the deployment microphone is: the samples then carry this
+# room's reverberation, its noise floor and this microphone's response, none of which any amount of
+# synthetic speech supplies. -t gives the remote script a terminal, which it needs for sudo (it has
+# to stand orbit-wake down: hw:0,0 is exclusive) and for the countdown to redraw in place.
+#
+#   orbit-record-wake        50 takes, the default
+#   orbit-record-wake 20     fewer
+exec ssh -t youruser@192.168.1.10 \
+  "TAKES=${1:-50} /opt/orbit-voice/venv/bin/python /opt/orbit-voice/record-wake.py"

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  One cleartext exception, for one device that cannot do anything else.
+
+  Android 9+ refuses cleartext HTTP by default, and that default is kept here: the base config below
+  leaves it off for everything. The ESP8266 in the room speaks plain HTTP and nothing else — it has no
+  TLS stack and, per daemon/src/integration/esp.rs, no authentication of any kind — so the WAKE button
+  cannot reach it without this. Without the exception the request fails with "Cleartext HTTP traffic to
+  192.168.1.20 not permitted", which reads like a network fault and is not one.
+
+  Scoped to the firmware's static IP rather than to the whole app, so nothing else in Orbit can
+  accidentally start talking in the clear. The trade-off worth writing down: EspLink allows the host to
+  be overridden in prefs (esp.rs allows it too, for a second unit), and an override to a different
+  address would need its own entry here.
+
+  That trade-off stopped being hypothetical. Every request from OrbitDirect to the LED strip at
+  192.168.1.30 failed with a bare IOException, for hours, while the same phone fetched the same URL over
+  nc without trouble — because this file is what refused them, before a packet left the device. The strip's
+  address has moved four times in this project, and this list cannot follow it: a network security config
+  takes literal domains, no ranges, fixed at build time.
+
+  So OrbitDirect no longer uses HttpURLConnection at all — it writes HTTP/1.0 over a raw socket, which this
+  policy does not govern, and is therefore free to talk to whatever address the daemon reports. See its
+  own note for the full reasoning. What is left here is for the callers that do use the HTTP stack, which
+  today is EspLink's WAKE button and nothing else; if you add another, it needs its address in this list
+  or it will fail exactly as misleadingly.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">192.168.1.20</domain>
+    </domain-config>
+</network-security-config>

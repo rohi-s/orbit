@@ -1,0 +1,9 @@
+## esp-matter's own `device_hal/led_driver` is already in this build (the C3 devkit config appends it),
+## but it is the wrong shape: its API is set_power / set_brightness / set_hue — one colour for the whole
+## strip. Effects and the realtime ambient stream both need the 99 pixels addressed individually, so it
+## cannot be reused however convenient it looks in the component list.
+dependencies:
+  espressif/led_strip: "^3.0.0"
+  ## For `wled.local` — see orbit_mdns.h. Matter keeps its own minimal responder; this serves only
+  ## our records.
+  espressif/mdns: "^1.8.0"

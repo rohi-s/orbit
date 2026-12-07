@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark by default and with no action bar: the app is used in a dim gym at 6 a.m., and Compose
+         draws its own chrome. The window background matches the app's ink so there is no white
+         flash on cold start. -->
+    <style name="Theme.Lift" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#0A0A0F</item>
+        <item name="android:statusBarColor">#0A0A0F</item>
+        <item name="android:navigationBarColor">#0A0A0F</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

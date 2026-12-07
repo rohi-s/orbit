@@ -1,0 +1,27 @@
+# Table A. esp-matter's stock light layout, plus the two partitions Orbit needs in its unused tail.
+#
+# The stock table already is a dual-OTA 4 MB layout — ota_0 and ota_1 are both 0x1E0000 (1920 KiB),
+# which is the hard ceiling on a 4 MB part: trimming esp_secure_cert, nvs_keys and nvs frees only
+# 40 KiB, below the 64 KiB alignment step. So the slots are left exactly as they are.
+#
+# Added here, in the 104 KiB the stock table leaves unused after fctry:
+#   coredump — the node has one today and should not lose it in the port.
+#   orbit    — Orbit's own NVS, rather than sharing Matter's KVS namespace. Sharing would mean our
+#              keys and the fabric's credentials in one partition, where an erase for one reason takes
+#              the other with it.
+# 8 KiB of slack remains at the top.
+#
+# NOTE: switching to this table CANNOT be delivered over the air — ota_0 moves to 0x20000 and the
+# table itself moves — so it needs one USB flash.
+#
+# Name,            Type, SubType,  Offset,    Size,     Flags
+esp_secure_cert,   0x3F, ,         0xd000,    0x2000,   encrypted
+nvs,               data, nvs,      0x10000,   0xC000,
+nvs_keys,          data, nvs_keys, ,          0x1000,   encrypted
+otadata,           data, ota,      ,          0x2000,
+phy_init,          data, phy,      ,          0x1000,
+ota_0,             app,  ota_0,    0x20000,   0x1E0000,
+ota_1,             app,  ota_1,    0x200000,  0x1E0000,
+fctry,             data, nvs,      0x3E0000,  0x6000,
+coredump,          data, coredump, 0x3E6000,  0x10000,
+orbit,             data, nvs,      0x3F6000,  0x8000,

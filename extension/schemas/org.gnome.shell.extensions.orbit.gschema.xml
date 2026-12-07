@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Adding a key here requires `glib-compile-schemas extension/schemas/` and recopying
+     the compiled file, or the extension throws on the first get_boolean() and the whole
+     enable() fails. tools/install-extension.sh does both. -->
+<schemalist>
+  <schema id="org.gnome.shell.extensions.orbit"
+          path="/org/gnome/shell/extensions/orbit/">
+    <key name="show-battery" type="b">
+      <default>true</default>
+      <summary>Show phone battery in the indicator</summary>
+      <description>On by default: the battery arc is the reason the indicator exists as a
+      daily driver (Phase 2 exit criteria). It costs nothing when there is no reading —
+      the arc stays hidden rather than drawing 0%, because an unmeasured value is not
+      zero (§4.2).</description>
+    </key>
+    <key name="clipboard-sync" type="b">
+      <default>false</default>
+      <summary>Forward clipboard changes to the daemon</summary>
+      <description>Off by default: clipboard-indicator@tudmotu.com is installed and two
+      clipboard owners race each other (PROJECT_PLAN §8.3). Disable that extension
+      before enabling this.</description>
+    </key>
+    <key name="poll-seconds" type="i">
+      <default>10</default>
+      <range min="2" max="120"/>
+      <summary>How often to refresh state from the daemon</summary>
+    </key>
+    <key name="show-clipboard-history" type="b">
+      <default>true</default>
+      <summary>Show the clipboard history submenu</summary>
+      <description>On by default: history is stored in the daemon and works even with
+      local capture switched off, because the phone can fill it. The list is only fetched
+      when the submenu is opened, so showing it costs nothing while the menu is
+      closed.</description>
+    </key>
+    <key name="clipboard-history-items" type="i">
+      <default>10</default>
+      <range min="3" max="50"/>
+      <summary>Clipboard entries to list</summary>
+      <description>Ten by default, not the daemon's full 200: a popup taller than the
+      screen is unusable, and every row costs a Pango layout on the Shell's main thread.
+      Entries past the limit are counted in the submenu rather than silently
+      dropped.</description>
+    </key>
+    <key name="clip-picker" type="b">
+      <default>true</default>
+      <summary>Enable the floating clipboard picker shortcut</summary>
+      <description>On by default. The shortcut is the only way to reach the picker with the
+      keyboard, and it is registered only if nothing in GSettings already claims the
+      accelerator — Mutter keeps one binding per combination and silently overwrites, so
+      taking a key somebody else owns would break their shortcut without telling anyone.
+      Turning this off releases the key immediately; the picker is still reachable from the
+      Orbit panel menu, which is also where the reason appears when the grab was
+      declined.</description>
+    </key>
+    <key name="private-copy-hotkey" type="as">
+      <default>['&lt;Super&gt;c']</default>
+      <summary>Copy without recording it in the clipboard history</summary>
+      <description>Super+C: performs a copy in the focused window and drops the result
+      from the history, so a password or a one-time code can be pasted for as long as the
+      session lasts and leaves no trace. Replaces the guess-what-is-secret heuristics
+      removed on 2026-09-10, on the grounds that the user knows which copy is secret and a
+      regex does not. In a terminal the synthesised keystroke is Ctrl+Shift+C rather than
+      Ctrl+C, because Ctrl+C there is SIGINT and would kill the running command instead of
+      copying.</description>
+    </key>
+
+    <key name="clip-picker-hotkey" type="as">
+      <default>['&lt;Super&gt;v']</default>
+      <summary>Shortcut that opens the clipboard picker at the pointer</summary>
+      <description>Super+V by default: it is unbound in stock GNOME and it is what Windows
+      uses for the same thing, so it is the one combination a user arrives already
+      expecting. A GSettings key rather than a literal accelerator because
+      Main.wm.addKeybinding can only watch a key — a hardcoded binding could not be
+      rebound.</description>
+    </key>
+    <key name="show-notifications" type="b">
+      <default>true</default>
+      <summary>Show the notification list</summary>
+      <description>On by default. This controls whether the *list* is drawn; it never
+      filters individual notifications. The rule from §6/T8 is demote only, never hide,
+      so no setting here can make one notification unreachable.</description>
+    </key>
+    <key name="show-media" type="b">
+      <default>true</default>
+      <summary>Show now-playing controls</summary>
+      <description>On by default, and self-hiding: the row appears only while the phone
+      reports a media session. Position is extrapolated locally from position_ms +
+      position_at, so an idle now-playing row costs no traffic (PROTOCOL.md,
+      media).</description>
+    </key>
+    <key name="show-quick-settings" type="b">
+      <default>true</default>
+      <summary>Show the Quick Settings grid</summary>
+      <description>On by default. The grid lives inside Orbit's own menu, not GNOME's
+      Quick Settings panel — §5.4 keeps the Shell surface small, and patching the system
+      panel fights just-perfection, which is installed and enabled.</description>
+    </key>
+    <key name="island-effects" type="b">
+      <default>true</default>
+      <summary>Animate island state changes</summary>
+      <description>On by default, and separate from the desktop-wide animation setting
+      (which is always honoured and always wins). Off keeps every *state* — the charging
+      arc, the incoming-call ring, the transfer pill — but renders them statically. It
+      turns off the flourish, never the information.</description>
+    </key>
+  </schema>
+</schemalist>

@@ -1,0 +1,26 @@
+[Unit]
+Description=orbit-wake — always-listening wake word, on the hub own microphone
+After=network-online.target sound.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=rohi-s-server
+SupplementaryGroups=audio
+WorkingDirectory=/opt/orbit-voice
+Environment=ORBIT_SOURCE=local
+Environment=ORBIT_FILTER=pan=mono|c0=c0,highpass=f=200:poles=2,lowpass=f=7000:poles=2,volume=8dB,alimiter=limit=0.95
+Environment=ORBIT_WAKE=hey_jarvis
+Environment=ORBIT_WAKE_THRESHOLD=0.6
+Environment=ORBIT_SPEECH_MIN=60
+Environment=ORBIT_ACT=1
+Environment=ORBIT_WAKE_ACK=Yeah?
+ExecStartPre=/opt/orbit-voice/mic-setup.sh
+ExecStart=/opt/orbit-voice/venv/bin/python /opt/orbit-voice/wake.py
+Restart=always
+RestartSec=15
+MemoryMax=2G
+Nice=5
+
+[Install]
+WantedBy=multi-user.target

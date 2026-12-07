@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "Orbit media bridge",
+  "version": "1.0.0",
+  "description": "Reports each tab's real playback position, duration, artwork and volume to Orbit, and accepts per-tab control. Firefox's MPRIS publishes none of it.",
+
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "orbit-browser@rohit.local",
+      "strict_min_version": "115.0"
+    }
+  },
+
+  "permissions": ["nativeMessaging", "storage"],
+
+  "background": {
+    "scripts": ["src/background.js"]
+  },
+
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/content.js"],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ]
+}

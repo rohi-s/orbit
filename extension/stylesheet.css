@@ -1,0 +1,646 @@
+/* Orbit indicator and menu styling.
+ *
+ * Deliberately theme-derived where possible: `user-theme` is enabled on this machine
+ * (§5.4), so hardcoding colours would look wrong under an arbitrary shell theme. Only
+ * the state accents are fixed, because their meaning is semantic rather than decorative.
+ *
+ * Two rules for everything below:
+ *
+ *  1. **Lengths go here, not in JS.** St multiplies CSS lengths by the theme scale factor,
+ *     so a `px` in this file is a logical pixel and comes out right on this machine's 1.25
+ *     display. The only pixel arithmetic in JS is in components.js, where it is explicitly
+ *     multiplied by `scale_factor` because a cairo surface has no stylesheet.
+ *  2. **Custom `-orbit-*` properties are the cairo components' only palette.** BatteryArc
+ *     and ProgressPill draw themselves, so they cannot inherit a colour — they look these
+ *     up with `lookup_color()`, which returns "not found" rather than warning, so a user
+ *     theme is free to override or ignore them. The JS fallbacks match the values here.
+ */
+
+.orbit-island {
+    spacing: 6px;
+    padding: 0 8px;
+    border-radius: 14px;
+    /* Subtle plate so the pill reads as one object without fighting the panel.
+     * blur-my-shell may composite its own blur behind this. */
+    background-color: rgba(255, 255, 255, 0.07);
+    transition-duration: 200ms;
+}
+
+.orbit-label {
+    font-size: 0.9em;
+    font-feature-settings: "tnum";  /* digits stop jittering as values change */
+}
+
+/* Battery arc (components.js BatteryArc). The arc draws itself with cairo, so these are
+ * inputs to vfunc_repaint rather than styling of a rendered element. */
+.orbit-arc {
+    -orbit-arc-color: rgba(255, 255, 255, 0.92);
+    -orbit-arc-track-color: rgba(255, 255, 255, 0.20);
+    -orbit-arc-charge-color: #3fb950;
+    -orbit-arc-low-color: #ff7b72;
+    margin-left: 2px;
+}
+
+/* Applied to the whole pill, not the arc: at 20% the *indicator* should read as urgent,
+ * and colouring one 15px ring is not enough to notice in peripheral vision. */
+.orbit-battery-low {
+    background-color: rgba(255, 123, 114, 0.18);
+}
+
+/* Incoming-call ring (T12). Sits behind the row in a BinLayout and contributes no width,
+ * so turning it on never makes the panel jump. */
+.orbit-ring {
+    border: 2px solid #58a6ff;
+    border-radius: 16px;
+}
+
+.orbit-calling .orbit-label {
+    color: #58a6ff;
+}
+
+/* Transfer pill (components.js ProgressPill). */
+.orbit-pill {
+    spacing: 4px;
+    margin-left: 4px;
+}
+
+.orbit-pill-bar {
+    -orbit-pill-track-color: rgba(255, 255, 255, 0.16);
+    -orbit-pill-fill-color: #58a6ff;
+}
+
+.orbit-pill-label {
+    font-size: 0.75em;
+    font-feature-settings: "tnum";
+    /* The label floats over the bar, so it needs its own contrast rather than the bar's. */
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.orbit-pill-icon {
+    color: #3fb950;
+}
+
+/* State dot. Size in em so it tracks panel font scaling. */
+.orbit-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    background-color: #888;
+}
+
+.orbit-no-daemon .orbit-dot     { background-color: #6e7681; }
+.orbit-no-daemon                { background-color: transparent; }
+.orbit-disconnected .orbit-dot  { background-color: #d29922; }
+.orbit-connected .orbit-dot     { background-color: #3fb950; }
+.orbit-busy .orbit-dot          { background-color: #58a6ff; }
+
+/* Menu bits */
+.orbit-menu-mono {
+    font-family: monospace;
+    font-size: 0.8em;
+}
+
+.orbit-menu-dim {
+    opacity: 0.7;
+    font-size: 0.85em;
+}
+
+.orbit-disabled {
+    opacity: 0.4;
+}
+
+/* ── Quick Settings grid (T11) ────────────────────────────────────────────────── */
+
+.orbit-qs-holder {
+    padding: 4px 8px;
+}
+
+.orbit-qs-grid {
+    spacing: 6px;
+}
+
+.orbit-tile {
+    border-radius: 12px;
+    padding: 8px 6px;
+    /* min-width, not width: the grid is column-homogeneous, so the tiles size themselves
+     * off the widest label rather than off a number guessed here. */
+    min-width: 96px;
+    background-color: rgba(255, 255, 255, 0.07);
+    transition-duration: 150ms;
+}
+
+.orbit-tile:hover,
+.orbit-tile:focus {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.orbit-tile-active {
+    background-color: rgba(88, 166, 255, 0.28);
+}
+
+.orbit-tile-active:hover {
+    background-color: rgba(88, 166, 255, 0.38);
+}
+
+/* Greyed, never hidden (§3.2). Still focusable, still long-pressable, so the reason is
+ * always reachable. */
+.orbit-tile-unavailable {
+    opacity: 0.45;
+}
+
+.orbit-tile-box {
+    spacing: 2px;
+}
+
+.orbit-tile-icon {
+    icon-size: 20px;
+}
+
+.orbit-tile-label {
+    font-size: 0.85em;
+    font-weight: bold;
+}
+
+.orbit-tile-state {
+    font-size: 0.75em;
+    opacity: 0.75;
+}
+
+.orbit-qs-detail {
+    font-size: 0.8em;
+    max-width: 340px;
+    opacity: 0.85;
+}
+
+/* ── Clipboard history (T4) ───────────────────────────────────────────────────── */
+
+.orbit-clip-row {
+    spacing: 6px;
+}
+
+.orbit-clip-paste {
+    border-radius: 6px;
+    padding: 2px 4px;
+    /* Hard ceiling on the row. A 64 KiB clipboard entry must never be able to make the
+     * popup wider than the screen; oneLine() cuts the string, and this catches the
+     * wide-but-short case that ellipsizing alone would not. */
+    max-width: 340px;
+}
+
+.orbit-clip-paste:hover,
+.orbit-clip-paste:focus {
+    background-color: rgba(255, 255, 255, 0.10);
+}
+
+.orbit-clip-text {
+    font-size: 0.9em;
+}
+
+.orbit-clip-pin {
+    border-radius: 6px;
+    padding: 2px;
+    opacity: 0.5;
+}
+
+.orbit-clip-pin:hover {
+    opacity: 1;
+}
+
+.orbit-clip-pinned {
+    opacity: 1;
+    color: #d29922;
+}
+
+/* ── Sticky notes (#31) ───────────────────────────────────────────────────────────
+   Same discipline as the Deck: geometry and a hairline where one is needed, and nothing
+   else. Hover comes from `popup-menu-item` on the buttons, the pinned star reuses the
+   clipboard's amber because it means the same thing in both lists, and nothing here picks
+   a colour that is not already in use somewhere the user can see it.
+
+   The two width caps are load-bearing rather than tidy. A note may be 8 KB; a GNOME menu
+   sizes itself to its content, so one long line would make the popup wider than the screen
+   and, worse, would move every button horizontally out from under the pointer — the flicker
+   loop this codebase already paid for once. `oneLine()` cuts the string, ellipsizing catches
+   the wide-but-short case, and these are the third guarantee. */
+
+.orbit-note-row {
+    spacing: 6px;
+}
+
+.orbit-note-copy {
+    border-radius: 6px;
+    padding: 2px 4px;
+    max-width: 330px;
+}
+
+.orbit-note-copy:hover,
+.orbit-note-copy:focus {
+    background-color: rgba(255, 255, 255, 0.10);
+}
+
+.orbit-note-text {
+    font-size: 0.9em;
+}
+
+.orbit-note-pin,
+.orbit-note-del {
+    border-radius: 6px;
+    padding: 2px;
+    opacity: 0.5;
+}
+
+.orbit-note-pin:hover,
+.orbit-note-del:hover {
+    opacity: 1;
+}
+
+/* Pinned means "in the desktop's notification tray until dealt with", which is a state and
+   not a hover, so it stays lit. The amber is the clipboard pin's, deliberately: two lists in
+   one popup using two different colours for the same idea would be worse than either. */
+.orbit-note-pinned {
+    opacity: 1;
+    color: #d29922;
+}
+
+/* A delete primed for its second click. Red and full opacity, because the only thing that
+   distinguishes an armed button from an idle one is how it looks — and the alternative,
+   changing the row's text, changes the row's width and moves the button out from under the
+   pointer mid-click. */
+.orbit-note-del-armed {
+    opacity: 1;
+    color: #f85149;
+}
+
+.orbit-note-add {
+    padding: 2px 4px;
+}
+
+.orbit-note-addline {
+    spacing: 6px;
+}
+
+.orbit-note-entry {
+    max-width: 300px;
+    font-size: 0.9em;
+}
+
+.orbit-note-addbtn {
+    border-radius: 6px;
+    padding: 2px 6px;
+}
+
+.orbit-note-addbtn:hover {
+    background-color: rgba(128, 128, 128, 0.18);
+}
+
+/* The status line under the entry. Always present, never hidden: a line that appears when
+   there is something to say grows the row, which pushes the entry out from under the cursor
+   that is typing into it. Fixed width AND a wrap mode AND ellipsizing AND a character cap in
+   the JS — four things, one guarantee, exactly as the hover hint above needs. */
+.orbit-note-status {
+    font-size: 0.8em;
+    opacity: 0.7;
+    width: 330px;
+    min-height: 2.2em;
+    padding: 2px 2px 0 2px;
+}
+
+/* ── Notifications (T7/T8) ────────────────────────────────────────────────────── */
+
+.orbit-notif-group {
+    spacing: 8px;
+}
+
+/* IconStack children are positioned by hand in a FixedLayout, so `.orbit-icon-stack` gets
+ * no rule at all — an empty rule is a St CSS parse warning per style recalculation, and
+ * adding `spacing` here would be ignored anyway (see IconStack's comment about St clamping
+ * negative spacing at zero). */
+.orbit-icon-stack-item {
+    border-radius: 9px;
+    border: 1px solid rgba(0, 0, 0, 0.45);   /* separates the overlapping icons */
+}
+
+.orbit-notif-app {
+    font-weight: bold;
+    font-size: 0.9em;
+}
+
+.orbit-notif-row {
+    spacing: 6px;
+    padding-left: 12px;      /* indent under the group header */
+}
+
+/* Demotion is presentation only. The row keeps every button and every action; a
+ * misclassified notification stays reachable, which is the T8 rule. */
+.orbit-notif-demoted {
+    opacity: 0.62;
+}
+
+.orbit-notif-body {
+    border-radius: 6px;
+    padding: 2px 4px;
+    max-width: 320px;
+}
+
+.orbit-notif-body:hover,
+.orbit-notif-body:focus {
+    background-color: rgba(255, 255, 255, 0.10);
+}
+
+.orbit-notif-title {
+    font-size: 0.9em;
+    font-weight: bold;
+}
+
+.orbit-notif-text {
+    font-size: 0.85em;
+    opacity: 0.85;
+}
+
+.orbit-notif-dismiss {
+    border-radius: 6px;
+    padding: 2px;
+    opacity: 0.55;
+}
+
+.orbit-notif-dismiss:hover {
+    opacity: 1;
+    background-color: rgba(255, 123, 114, 0.25);
+}
+
+.orbit-notif-actions {
+    spacing: 6px;
+    padding: 2px 0 2px 4px;
+}
+
+.orbit-notif-action {
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-size: 0.8em;
+    background-color: rgba(255, 255, 255, 0.10);
+}
+
+.orbit-notif-action:hover,
+.orbit-notif-action:focus {
+    background-color: rgba(255, 255, 255, 0.20);
+}
+
+.orbit-notif-entry {
+    margin: 2px 4px 4px 4px;
+    max-width: 320px;
+    font-size: 0.85em;
+}
+
+/* ── Media (T6) ───────────────────────────────────────────────────────────────── */
+
+.orbit-media-row {
+    spacing: 10px;
+}
+
+.orbit-media-art {
+    border-radius: 6px;
+}
+
+.orbit-media-column {
+    spacing: 2px;
+    max-width: 300px;
+}
+
+.orbit-media-title {
+    font-size: 0.95em;
+    font-weight: bold;
+}
+
+.orbit-media-seek {
+    spacing: 6px;
+    padding: 2px 0;
+}
+
+.orbit-media-time {
+    font-size: 0.75em;
+    font-feature-settings: "tnum";   /* the elapsed time must not shuffle every second */
+    opacity: 0.7;
+    min-width: 34px;
+}
+
+.orbit-media-controls {
+    spacing: 10px;
+    padding-top: 2px;
+}
+
+.orbit-media-button {
+    border-radius: 999px;
+    padding: 4px;
+}
+
+.orbit-media-button:hover,
+.orbit-media-button:focus {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+/* ── Super+V clipboard picker (lib/clippicker.js) ─────────────────────────────── */
+
+/* Two class selectors, so this beats whatever `.popup-menu-boxpointer` a user theme
+ * defines — `user-theme` is enabled and WhiteSur-Dark is the current theme, so the arrow
+ * geometry cannot be assumed. The arrow is zeroed because there is nothing for it to point
+ * at: the source actor is a 1px invisible anchor sitting under the pointer, and an arrow
+ * pointing at a cursor looks like a rendering bug. BoxPointer still uses -arrow-rise as its
+ * screen-edge padding, hence 4px rather than 0. */
+.popup-menu-boxpointer.orbit-clip-picker {
+    -arrow-base: 0;
+    -arrow-rise: 4px;
+    -boxpointer-gap: 4px;
+}
+
+.orbit-clip-pick-row {
+    spacing: 8px;
+    /* Hard ceiling on the popup's width, as on the panel submenu's rows: a 64 KiB entry
+     * must not be able to make this wider than the screen. oneLine() cuts the string and
+     * ellipsizing catches the wide-but-short case; this catches both being wrong. */
+    max-width: 420px;
+}
+
+/* The digit badge. A plate rather than bare text, because "3" floating next to a line of
+ * text does not read as a key you can press. Fixed width so every row's text starts at the
+ * same x — see the comment in _addRow about a ragged left edge. */
+.orbit-clip-pick-index {
+    min-width: 18px;
+    padding: 0 4px;
+    border-radius: 6px;
+    background-color: rgba(255, 255, 255, 0.10);
+    font-size: 0.75em;
+    font-weight: bold;
+    font-feature-settings: "tnum";
+    text-align: center;
+}
+
+/* Pinned. The same amber as the panel submenu's pin, because it means the same thing in
+ * both places and a second colour for one concept is one colour too many. */
+.orbit-clip-pick-pin {
+    color: #d29922;
+}
+
+/* The star at the end of every picker row. Faint until pinned, so a column of empty stars
+   reads as an affordance rather than as twenty warnings. */
+.orbit-clip-pick-star {
+    padding: 4px 2px 4px 10px;
+}
+
+.orbit-clip-pick-unpinned {
+    color: inherit;
+    opacity: 0.35;
+}
+
+.orbit-clip-pick-row:focus .orbit-clip-pick-unpinned,
+.orbit-clip-pick-row:hover .orbit-clip-pick-unpinned {
+    opacity: 0.7;
+}
+
+.orbit-clip-pick-text {
+    font-size: 0.95em;
+}
+
+/* An image entry is the daemon's own "[image 800x450 jpeg, 27 KB]" label. Monospace and a
+ * faint plate so it reads as a chip describing something rather than as text that was
+ * copied — which is exactly the difference between the two kinds of row. */
+.orbit-clip-pick-chip {
+    font-family: monospace;
+    font-size: 0.85em;
+    padding: 0 4px;
+    border-radius: 4px;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* The keyboard hint line. Smaller than .orbit-menu-dim's 0.85em: it is an affordance that
+ * should be readable once and then ignored. */
+.orbit-clip-hint {
+    font-size: 0.8em;
+}
+
+
+/* ── The Deck ────────────────────────────────────────────────────────────────
+   Geometry and a hairline edge only — no background, no radius, no colours.
+   All of that comes from the `popup-menu-item` class on the buttons themselves, so the fill
+   stays transparent and hover follows the system theme and its accent colour. That rule is
+   lifted verbatim from roomcontrol's stylesheet, which is the reference this matches, and it
+   is the reason the result looks native rather than like an imitation of native.
+
+   `checked` is the one state we add, and it uses `-st-accent-color` rather than a colour of
+   our own: the accent is whatever the user picked in Settings, which is why the reference's
+   strip toggle is pink on this machine. Hardcoding a blue here would look right on one
+   desktop and wrong on every other. */
+.orbit-deck-heading {
+    font-size: 0.78em;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    opacity: 0.6;
+}
+
+.orbit-deck-row {
+    spacing: 6px;
+}
+
+.orbit-deck-btn {
+    min-width: 36px;
+    padding: 7px 8px;
+    border: 1px solid rgba(128, 128, 128, 0.2);
+    font-size: 0.9em;
+    text-align: center;
+}
+
+.orbit-deck-btn:checked {
+    background-color: -st-accent-color;
+    color: -st-accent-fg-color;
+    border-color: -st-accent-color;
+}
+
+.orbit-deck-btn:insensitive {
+    opacity: 0.4;
+}
+
+/* ── The three status lights ─────────────────────────────────────────────────
+   The still cousins of the phone's rotating rings. Colour is the message, so each dot also
+   carries an accessible name and a hover description — an indicator that only speaks in
+   colour says nothing to a reader who cannot separate red from green.
+
+   Fixed pixel sizes rather than em: these are dots, and a dot that scales with the font
+   stops being round at the extremes. Green and red are the conventional pair and are
+   deliberately NOT the accent colour — the accent means "this is on", which is a different
+   statement from "this is reachable", and using one colour for both would blur them. */
+.orbit-lights {
+    spacing: 5px;
+    padding-left: 12px;
+}
+
+.orbit-light {
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+}
+
+.orbit-light-ok {
+    background-color: rgba(80, 200, 120, 0.95);
+}
+
+.orbit-light-bad {
+    background-color: rgba(224, 76, 76, 0.95);
+}
+
+/* Not asked, or asked somewhere an answer was not expected. A hollow ring rather than a
+   filled grey dot, so "we do not know" never reads as a dim version of "it is fine". */
+.orbit-light-unknown {
+    background-color: transparent;
+    border: 1px solid rgba(150, 150, 150, 0.55);
+}
+
+/* ── The hover hint ──────────────────────────────────────────────────────────
+   One line at the top, written by whatever the pointer is over, hidden at rest. Small and
+   dim: it is an answer to a question you asked by pointing, not something to read first. */
+/* ── The hover hint: fixed box, both dimensions ───────────────────────────────
+   The row is never hidden, because hiding it moved every control below it and slid the hovered
+   button out from under the pointer — a loop that flickered while the cursor sat still.
+
+   Reserving the HEIGHT was not enough, and the loop came back: a long hint made the label's
+   natural width grow, GNOME menus size themselves to their content, so the whole popup widened —
+   which moves the buttons horizontally and slides them out from under the pointer just as well.
+   Reported as *"if hte text width is higih , the whole pop up expands, that makes that infinite
+   loop"*.
+
+   So the width is pinned too. With both fixed, no hint can change the menu's geometry at all, and
+   the loop has nowhere left to come from. `width` and `min-height` together, and the character cap
+   in extension.js keeps three lines enough for anything that gets shown. */
+.orbit-hint {
+    font-size: 0.85em;
+    opacity: 0.75;
+    width: 330px;
+    min-height: 3.2em;
+}
+
+/* The leading glyph on a slider row, when it is a button (mute). No fill of its own for the
+   same reason the deck buttons have none — `:checked` picks up the accent, and that is the
+   only state it needs. */
+.orbit-deck-iconbtn {
+    padding: 2px 4px;
+    border-radius: 6px;
+}
+
+.orbit-deck-iconbtn:hover {
+    background-color: rgba(128, 128, 128, 0.18);
+}
+
+.orbit-deck-iconbtn:checked {
+    background-color: -st-accent-color;
+    color: -st-accent-fg-color;
+}
+
+/* Clipboard picker: the image thumbnail.
+   A fixed box so a tall screenshot and a wide one leave the row the same height — a list whose rows
+   jump about as you arrow through it is harder to scan than one with no pictures at all. */
+.orbit-clip-pick-thumb {
+    width: 36px;
+    height: 36px;
+    margin-right: 8px;
+    border-radius: 4px;
+}

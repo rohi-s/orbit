@@ -1,0 +1,1402 @@
+{
+ "command": "serverinfo",
+ "info": {
+  "activeEffects": [],
+  "activeLedColor": [],
+  "adjustment": [
+   {
+    "backlightColored": true,
+    "backlightThreshold": 0.0039,
+    "black": [
+     0,
+     0,
+     0
+    ],
+    "blue": [
+     0,
+     0,
+     255
+    ],
+    "classic_config": true,
+    "cyan": [
+     0,
+     255,
+     255
+    ],
+    "gamma": 1.5,
+    "green": [
+     0,
+     255,
+     0
+    ],
+    "luminanceGain": 1,
+    "magenta": [
+     255,
+     0,
+     255
+    ],
+    "powerLimit": 1,
+    "red": [
+     255,
+     0,
+     0
+    ],
+    "saturationGain": 1,
+    "scaleOutput": 1,
+    "temperatureSetting": "disabled",
+    "white": [
+     255,
+     255,
+     255
+    ],
+    "yellow": [
+     255,
+     255,
+     0
+    ]
+   }
+  ],
+  "components": [
+   {
+    "enabled": true,
+    "name": "ALL"
+   },
+   {
+    "enabled": false,
+    "name": "HDR"
+   },
+   {
+    "enabled": true,
+    "name": "SMOOTHING"
+   },
+   {
+    "enabled": false,
+    "name": "BLACKBORDER"
+   },
+   {
+    "enabled": false,
+    "name": "FORWARDER"
+   },
+   {
+    "enabled": false,
+    "name": "VIDEOGRABBER"
+   },
+   {
+    "enabled": true,
+    "name": "SYSTEMGRABBER"
+   },
+   {
+    "enabled": true,
+    "name": "LEDDEVICE"
+   }
+  ],
+  "currentInstance": 0,
+  "effects": [
+   {
+    "name": "Music: fullscreen pulse (BLUE)"
+   },
+   {
+    "name": "Music: fullscreen pulse (GREEN)"
+   },
+   {
+    "name": "Music: fullscreen pulse (MULTI COLOR)"
+   },
+   {
+    "name": "Music: fullscreen pulse (MULTI COLOR FAST)"
+   },
+   {
+    "name": "Music: fullscreen pulse (MULTI COLOR SLOW)"
+   },
+   {
+    "name": "Music: fullscreen pulse (RED)"
+   },
+   {
+    "name": "Music: fullscreen pulse (WHITE)"
+   },
+   {
+    "name": "Music: fullscreen pulse (YELLOW)"
+   },
+   {
+    "name": "Music: quatro for LED strip (BLUE)"
+   },
+   {
+    "name": "Music: quatro for LED strip (GREEN)"
+   },
+   {
+    "name": "Music: quatro for LED strip (MULTI COLOR)"
+   },
+   {
+    "name": "Music: quatro for LED strip (MULTI COLOR FAST)"
+   },
+   {
+    "name": "Music: quatro for LED strip (MULTI COLOR SLOW)"
+   },
+   {
+    "name": "Music: quatro for LED strip (RED)"
+   },
+   {
+    "name": "Music: quatro for LED strip (WHITE)"
+   },
+   {
+    "name": "Music: quatro for LED strip (YELLOW)"
+   },
+   {
+    "name": "Music: stereo for LED strip (BLUE)"
+   },
+   {
+    "name": "Music: stereo for LED strip (GREEN)"
+   },
+   {
+    "name": "Music: stereo for LED strip (MULTI COLOR)"
+   },
+   {
+    "name": "Music: stereo for LED strip (MULTI COLOR FAST)"
+   },
+   {
+    "name": "Music: stereo for LED strip (MULTI COLOR SLOW)"
+   },
+   {
+    "name": "Music: stereo for LED strip (RED)"
+   },
+   {
+    "name": "Music: stereo for LED strip (WHITE)"
+   },
+   {
+    "name": "Music: stereo for LED strip (YELLOW)"
+   },
+   {
+    "name": "Music: equalizer test (turn on video preview)"
+   },
+   {
+    "name": "Music: pulse waves for LED strip (MULTI COLOR)"
+   },
+   {
+    "name": "Music: pulse waves for LED strip (MULTI COLOR FAST)"
+   },
+   {
+    "name": "Music: pulse waves for LED strip (MULTI COLOR SLOW)"
+   },
+   {
+    "name": "Atomic swirl"
+   },
+   {
+    "name": "Blue mood blobs"
+   },
+   {
+    "name": "Breath"
+   },
+   {
+    "name": "Candle"
+   },
+   {
+    "name": "Cinema brighten lights"
+   },
+   {
+    "name": "Cinema dim lights"
+   },
+   {
+    "name": "Cold mood blobs"
+   },
+   {
+    "name": "Double swirl"
+   },
+   {
+    "name": "Full color mood blobs"
+   },
+   {
+    "name": "Green mood blobs"
+   },
+   {
+    "name": "Knight rider"
+   },
+   {
+    "name": "Notify blue"
+   },
+   {
+    "name": "Plasma"
+   },
+   {
+    "name": "Police Lights Single"
+   },
+   {
+    "name": "Police Lights Solid"
+   },
+   {
+    "name": "Rainbow swirl"
+   },
+   {
+    "name": "Rainbow waves"
+   },
+   {
+    "name": "Red mood blobs"
+   },
+   {
+    "name": "Sea waves"
+   },
+   {
+    "name": "Sparks"
+   },
+   {
+    "name": "Strobe red"
+   },
+   {
+    "name": "Strobe white"
+   },
+   {
+    "name": "Rainbow swirl fast"
+   },
+   {
+    "name": "System Shutdown"
+   },
+   {
+    "name": "Warm mood blobs"
+   },
+   {
+    "name": "Waves with Color"
+   }
+  ],
+  "grabbers": {
+   "active": "V4L2:auto",
+   "available": [
+    "Video capturing (V4L2)"
+   ],
+   "current": {
+    "device": "",
+    "videoMode": ""
+   },
+   "lut_for_hdr_exists": 1,
+   "lut_for_hdr_modified_date": 1784130501823,
+   "lut_for_hdr_path": "/home/rohi-s/.config/HyperHDR/lut_lin_tables.3d",
+   "video_devices": [
+    {
+     "device": "HP HD Camera: HP HD Camera (video0)",
+     "framerates": [
+      "15",
+      "30"
+     ],
+     "inputs": [
+      {
+       "inputIndex": 0,
+       "inputName": "Camera 1"
+      }
+     ],
+     "name": "/dev/video0",
+     "resolutions": [
+      "320x180",
+      "320x240",
+      "424x240",
+      "640x360",
+      "640x480",
+      "848x480",
+      "960x540",
+      "1280x720"
+     ],
+     "videoCodecs": [
+      "mjpeg",
+      "yuyv"
+     ],
+     "videoControls": {
+      "BrightnessDef": "Brightness: <span class='text-info'>0</span>",
+      "ContrastDef": "Contrast: <span class='text-info'>32</span>",
+      "HueDef": "Hue: <span class='text-info'>0</span>",
+      "SaturationDef": "Saturation: <span class='text-info'>64</span>"
+     },
+     "videoModeList": [
+      {
+       "fps": 30,
+       "height": 180,
+       "pixel_format_id": 6,
+       "pixel_format_info": "mjpeg",
+       "width": 320
+      },
+      {
+       "fps": 15,
+       "height": 180,
+       "pixel_format_id": 6,
+       "pixel_format_info": "mjpeg",
+       "width": 320
+      },
+      {
+       "fps": 30,
+       "height": 180,
+       "pixel_format_id": 0,
+       "pixel_format_info": "yuyv",
+       "width": 320
+      },
+      {
+       "fps": 15,
+       "height": 180,
+       "pixel_format_id": 0,
+       "pixel_format_info": "yuyv",
+       "width": 320
+      },
+      {
+       "fps": 15,
+       "height": 240,
+       "pixel_format_id": 6,
+       "pixel_format_info": "mjpeg",
+       "width": 320
+      },
+      {
+       "fps": 30,
+       "height": 240,
+       "pixel_format_id": 6,
+       "pixel_format_info": "mjpeg",
+       "width": 320
+      },
+      {
+       "fps": 30,
+       "height": 240,
+       "pixel_format_id": 0,
+       "pixel_format_info": "yuyv",
+       "width": 320
+      },
+      {
+       "fps": 15,
+       "height": 240,
+       "pixel_format_id": 0,
+       "pixel_format_info": "yuyv",
+       "width": 320
+      },
+      {
+       "fps": 15,
+       "height": 240,
+       "pixel_format_id": 6,
+       "pixel_format_info": "mjpeg",
+       "width": 424
+      },
+      {
+       "fps": 30,
+       "height": 240,
+       "pixel_format_id": 6,
+       "pixel_format_info": "mjpeg",
+       "width": 424
+      },
+      {
+       "fps": 30,
+       "height": 240,
+       "pixel_format_id": 0,
+       "pixel_format_info": "yuyv",
+       "width": 424
+      },
+      {
+       "fps": 15,
+       "height": 240,
+       "pixel_format_id": 0,
+       "pixel_format_info": "yuyv",
+       "width": 424
+      },
+      {
+       "fps": 15,
+       "height": 360,
+       "pixel_format_id": 6,
+       "pixel_format_info": "mjpeg",
+       "width": 640
+      },
+      {
+       "fps": 30,
+       "height": 360,
+       "pixel_format_id": 6,
+       "pixel_format_info": "mjpeg",
+       "width": 640
+      },
+      {
+       "fps": 15,
+       "height": 360,
+       "pixel_format_id": 0,
+       "pixel_format_info": "yuyv",
+       "width": 640
+      },
+      {
+       "fps": 30,
+       "height": 360,
+       "pixel_format_id": 0,
+       "pixel_format_info": "yuyv",
+       "width": 640
+      },
+      {
+       "fps": 15,
+       "height": 480,
+       "pixel_format_id": 6,
+       "pixel_format_info": "mjpeg",
+       "width": 640
+      },
+      {
+       "fps": 30,
+       "height": 480,
+       "pixel_format_id": 6,
+       "pixel_format_info": "mjpeg",
+       "width": 640
+      },
+      {
+       "fps": 15,
+       "height": 480,
+       "pixel_format_id": 0,
+       "pixel_format_info": "yuyv",
+       "width": 640
+      },
+      {
+       "fps": 30,
+       "height": 480,
+       "pixel_format_id": 0,
+       "pixel_format_info": "yuyv",
+       "width": 640
+      },
+      {
+       "fps": 30,
+       "height": 480,
+       "pixel_format_id": 6,
+       "pixel_format_info": "mjpeg",
+       "width": 848
+      },
+      {
+       "fps": 15,
+       "height": 480,
+       "pixel_format_id": 6,
+       "pixel_format_info": "mjpeg",
+       "width": 848
+      },
+      {
+       "fps": 30,
+       "height": 540,
+       "pixel_format_id": 6,
+       "pixel_format_info": "mjpeg",
+       "width": 960
+      },
+      {
+       "fps": 15,
+       "height": 540,
+       "pixel_format_id": 6,
+       "pixel_format_info": "mjpeg",
+       "width": 960
+      },
+      {
+       "fps": 30,
+       "height": 720,
+       "pixel_format_id": 6,
+       "pixel_format_info": "mjpeg",
+       "width": 1280
+      },
+      {
+       "fps": 15,
+       "height": 720,
+       "pixel_format_id": 6,
+       "pixel_format_info": "mjpeg",
+       "width": 1280
+      }
+     ]
+    }
+   ]
+  },
+  "hasCEC": 0,
+  "hasPROTOBUF": 1,
+  "hostname": "rohi-s",
+  "imageToLedMappingType": "advanced",
+  "instance": [
+   {
+    "friendly_name": "First LED instance",
+    "instance": 0,
+    "running": true
+   }
+  ],
+  "lastError": "2026-08-19 06:22:31 [LEDDEVICE0_WLED] Serious warning: the power limiter in WLED is set which may lead to unexpected side effects. Use the right cabling & power supply with the appropriate power, not this half-measure.",
+  "ledDevices": {
+   "available": [
+    {
+     "group": "leds_group_2_network",
+     "name": "atmoorb"
+    },
+    {
+     "group": "leds_group_2_network",
+     "name": "cololight"
+    },
+    {
+     "group": "leds_group_2_network",
+     "name": "ddp"
+    },
+    {
+     "group": "leds_group_2_network",
+     "name": "fadecandy"
+    },
+    {
+     "group": "leds_group_2_network",
+     "name": "home_assistant"
+    },
+    {
+     "group": "leds_group_2_network",
+     "name": "hyperk"
+    },
+    {
+     "group": "leds_group_2_network",
+     "name": "lifx"
+    },
+    {
+     "group": "leds_group_2_network",
+     "name": "nanoleaf"
+    },
+    {
+     "group": "leds_group_2_network",
+     "name": "philipshue"
+    },
+    {
+     "group": "leds_group_2_network",
+     "name": "tpm2net"
+    },
+    {
+     "group": "leds_group_2_network",
+     "name": "udpartnet"
+    },
+    {
+     "group": "leds_group_2_network",
+     "name": "udpe131"
+    },
+    {
+     "group": "leds_group_2_network",
+     "name": "udph801"
+    },
+    {
+     "group": "leds_group_2_network",
+     "name": "udpraw"
+    },
+    {
+     "group": "leds_group_2_network",
+     "name": "wiz"
+    },
+    {
+     "group": "leds_group_2_network",
+     "name": "wled"
+    },
+    {
+     "group": "leds_group_2_network",
+     "name": "yeelight"
+    },
+    {
+     "group": "leds_group_2_network",
+     "name": "zigbee2mqtt"
+    },
+    {
+     "group": "leds_group_5_debug",
+     "name": "file"
+    },
+    {
+     "group": "leds_group_3_serial",
+     "name": "adalight"
+    },
+    {
+     "group": "leds_group_3_serial",
+     "name": "atmo"
+    },
+    {
+     "group": "leds_group_3_serial",
+     "name": "dmx"
+    },
+    {
+     "group": "leds_group_3_serial",
+     "name": "karate"
+    },
+    {
+     "group": "leds_group_3_serial",
+     "name": "sedu"
+    },
+    {
+     "group": "leds_group_3_serial",
+     "name": "skydimo"
+    },
+    {
+     "group": "leds_group_3_serial",
+     "name": "tpm2"
+    },
+    {
+     "group": "leds_group_0_SPI",
+     "name": "apa102"
+    },
+    {
+     "group": "leds_group_0_SPI",
+     "name": "apa104"
+    },
+    {
+     "group": "leds_group_0_SPI",
+     "name": "hd108"
+    },
+    {
+     "group": "leds_group_0_SPI",
+     "name": "hyperspi"
+    },
+    {
+     "group": "leds_group_0_SPI",
+     "name": "lpd6803"
+    },
+    {
+     "group": "leds_group_0_SPI",
+     "name": "lpd8806"
+    },
+    {
+     "group": "leds_group_0_SPI",
+     "name": "p9813"
+    },
+    {
+     "group": "leds_group_0_SPI",
+     "name": "sk9822"
+    },
+    {
+     "group": "leds_group_0_SPI",
+     "name": "sk6812spi"
+    },
+    {
+     "group": "leds_group_0_SPI",
+     "name": "sk6822spi"
+    },
+    {
+     "group": "leds_group_0_SPI",
+     "name": "ws2801"
+    },
+    {
+     "group": "leds_group_0_SPI",
+     "name": "ws2812spi"
+    },
+    {
+     "group": "leds_group_1_PWM",
+     "name": "rpi_pio"
+    },
+    {
+     "group": "leds_group_1_PWM",
+     "name": "piblaster"
+    }
+   ]
+  },
+  "leds": [
+   {
+    "group": 0,
+    "hmax": 0.625,
+    "hmin": 0.5938,
+    "vmax": 1,
+    "vmin": 0.85
+   },
+   {
+    "group": 0,
+    "hmax": 0.6563,
+    "hmin": 0.625,
+    "vmax": 1,
+    "vmin": 0.85
+   },
+   {
+    "group": 0,
+    "hmax": 0.6875,
+    "hmin": 0.6563,
+    "vmax": 1,
+    "vmin": 0.85
+   },
+   {
+    "group": 0,
+    "hmax": 0.7188,
+    "hmin": 0.6875,
+    "vmax": 1,
+    "vmin": 0.85
+   },
+   {
+    "group": 0,
+    "hmax": 0.75,
+    "hmin": 0.7188,
+    "vmax": 1,
+    "vmin": 0.85
+   },
+   {
+    "group": 0,
+    "hmax": 0.7813,
+    "hmin": 0.75,
+    "vmax": 1,
+    "vmin": 0.85
+   },
+   {
+    "group": 0,
+    "hmax": 0.8125,
+    "hmin": 0.7813,
+    "vmax": 1,
+    "vmin": 0.85
+   },
+   {
+    "group": 0,
+    "hmax": 0.8438,
+    "hmin": 0.8125,
+    "vmax": 1,
+    "vmin": 0.85
+   },
+   {
+    "group": 0,
+    "hmax": 0.875,
+    "hmin": 0.8438,
+    "vmax": 1,
+    "vmin": 0.85
+   },
+   {
+    "group": 0,
+    "hmax": 0.9063,
+    "hmin": 0.875,
+    "vmax": 1,
+    "vmin": 0.85
+   },
+   {
+    "group": 0,
+    "hmax": 0.9375,
+    "hmin": 0.9063,
+    "vmax": 1,
+    "vmin": 0.85
+   },
+   {
+    "group": 0,
+    "hmax": 0.9688,
+    "hmin": 0.9375,
+    "vmax": 1,
+    "vmin": 0.85
+   },
+   {
+    "group": 0,
+    "hmax": 1,
+    "hmin": 0.9688,
+    "vmax": 1,
+    "vmin": 0.85
+   },
+   {
+    "group": 0,
+    "hmax": 1,
+    "hmin": 0.95,
+    "vmax": 1,
+    "vmin": 0.9444
+   },
+   {
+    "group": 0,
+    "hmax": 1,
+    "hmin": 0.95,
+    "vmax": 0.9444,
+    "vmin": 0.8889
+   },
+   {
+    "group": 0,
+    "hmax": 1,
+    "hmin": 0.95,
+    "vmax": 0.8889,
+    "vmin": 0.8333
+   },
+   {
+    "group": 0,
+    "hmax": 1,
+    "hmin": 0.95,
+    "vmax": 0.8333,
+    "vmin": 0.7778
+   },
+   {
+    "group": 0,
+    "hmax": 1,
+    "hmin": 0.95,
+    "vmax": 0.7778,
+    "vmin": 0.7222
+   },
+   {
+    "group": 0,
+    "hmax": 1,
+    "hmin": 0.95,
+    "vmax": 0.7222,
+    "vmin": 0.6667
+   },
+   {
+    "group": 0,
+    "hmax": 1,
+    "hmin": 0.95,
+    "vmax": 0.6667,
+    "vmin": 0.6111
+   },
+   {
+    "group": 0,
+    "hmax": 1,
+    "hmin": 0.95,
+    "vmax": 0.6111,
+    "vmin": 0.5556
+   },
+   {
+    "group": 0,
+    "hmax": 1,
+    "hmin": 0.95,
+    "vmax": 0.5556,
+    "vmin": 0.5
+   },
+   {
+    "group": 0,
+    "hmax": 1,
+    "hmin": 0.95,
+    "vmax": 0.5,
+    "vmin": 0.4444
+   },
+   {
+    "group": 0,
+    "hmax": 1,
+    "hmin": 0.95,
+    "vmax": 0.4444,
+    "vmin": 0.3889
+   },
+   {
+    "group": 0,
+    "hmax": 1,
+    "hmin": 0.95,
+    "vmax": 0.3889,
+    "vmin": 0.3333
+   },
+   {
+    "group": 0,
+    "hmax": 1,
+    "hmin": 0.95,
+    "vmax": 0.3333,
+    "vmin": 0.2778
+   },
+   {
+    "group": 0,
+    "hmax": 1,
+    "hmin": 0.95,
+    "vmax": 0.2778,
+    "vmin": 0.2222
+   },
+   {
+    "group": 0,
+    "hmax": 1,
+    "hmin": 0.95,
+    "vmax": 0.2222,
+    "vmin": 0.1667
+   },
+   {
+    "group": 0,
+    "hmax": 1,
+    "hmin": 0.95,
+    "vmax": 0.1667,
+    "vmin": 0.1111
+   },
+   {
+    "group": 0,
+    "hmax": 1,
+    "hmin": 0.95,
+    "vmax": 0.1111,
+    "vmin": 0.0556
+   },
+   {
+    "group": 0,
+    "hmax": 1,
+    "hmin": 0.95,
+    "vmax": 0.0556,
+    "vmin": 0
+   },
+   {
+    "group": 0,
+    "hmax": 1,
+    "hmin": 0.9677,
+    "vmax": 0.15,
+    "vmin": 0
+   },
+   {
+    "group": 0,
+    "hmax": 0.9677,
+    "hmin": 0.9355,
+    "vmax": 0.15,
+    "vmin": 0
+   },
+   {
+    "group": 0,
+    "hmax": 0.9355,
+    "hmin": 0.9032,
+    "vmax": 0.15,
+    "vmin": 0
+   },
+   {
+    "group": 0,
+    "hmax": 0.9032,
+    "hmin": 0.871,
+    "vmax": 0.15,
+    "vmin": 0
+   },
+   {
+    "group": 0,
+    "hmax": 0.871,
+    "hmin": 0.8387,
+    "vmax": 0.15,
+    "vmin": 0
+   },
+   {
+    "group": 0,
+    "hmax": 0.8387,
+    "hmin": 0.8065,
+    "vmax": 0.15,
+    "vmin": 0
+   },
+   {
+    "group": 0,
+    "hmax": 0.8065,
+    "hmin": 0.7742,
+    "vmax": 0.15,
+    "vmin": 0
+   },
+   {
+    "group": 0,
+    "hmax": 0.7742,
+    "hmin": 0.7419,
+    "vmax": 0.15,
+    "vmin": 0
+   },
+   {
+    "group": 0,
+    "hmax": 0.7419,
+    "hmin": 0.7097,
+    "vmax": 0.15,
+    "vmin": 0
+   },
+   {
+    "group": 0,
+    "hmax": 0.7097,
+    "hmin": 0.6774,
+    "vmax": 0.15,
+    "vmin": 0
+   },
+   {
+    "group": 0,
+    "hmax": 0.6774,
+    "hmin": 0.6452,
+    "vmax": 0.15,
+    "vmin": 0
+   },
+   {
+    "group": 0,
+    "hmax": 0.6452,
+    "hmin": 0.6129,
+    "vmax": 0.15,
+    "vmin": 0
+   },
+   {
+    "group": 0,
+    "hmax": 0.6129,
+    "hmin": 0.5806,
+    "vmax": 0.15,
+    "vmin": 0
+   },
+   {
+    "group": 0,
+    "hmax": 0.5806,
+    "hmin": 0.5484,
+    "vmax": 0.15,
+    "vmin": 0
+   },
+   {
+    "group": 0,
+    "hmax": 0.5484,
+    "hmin": 0.5161,
+    "vmax": 0.15,
+    "vmin": 0
+   },
+   {
+    "group": 0,
+    "hmax": 0.5161,
+    "hmin": 0.4839,
+    "vmax": 0.15,
+    "vmin": 0
+   },
+   {
+    "group": 0,
+    "hmax": 0.4839,
+    "hmin": 0.4516,
+    "vmax": 0.15,
+    "vmin": 0
+   },
+   {
+    "group": 0,
+    "hmax": 0.4516,
+    "hmin": 0.4194,
+    "vmax": 0.15,
+    "vmin": 0
+   },
+   {
+    "group": 0,
+    "hmax": 0.4194,
+    "hmin": 0.3871,
+    "vmax": 0.15,
+    "vmin": 0
+   },
+   {
+    "group": 0,
+    "hmax": 0.3871,
+    "hmin": 0.3548,
+    "vmax": 0.15,
+    "vmin": 0
+   },
+   {
+    "group": 0,
+    "hmax": 0.3548,
+    "hmin": 0.3226,
+    "vmax": 0.15,
+    "vmin": 0
+   },
+   {
+    "group": 0,
+    "hmax": 0.3226,
+    "hmin": 0.2903,
+    "vmax": 0.15,
+    "vmin": 0
+   },
+   {
+    "group": 0,
+    "hmax": 0.2903,
+    "hmin": 0.2581,
+    "vmax": 0.15,
+    "vmin": 0
+   },
+   {
+    "group": 0,
+    "hmax": 0.2581,
+    "hmin": 0.2258,
+    "vmax": 0.15,
+    "vmin": 0
+   },
+   {
+    "group": 0,
+    "hmax": 0.2258,
+    "hmin": 0.1935,
+    "vmax": 0.15,
+    "vmin": 0
+   },
+   {
+    "group": 0,
+    "hmax": 0.1935,
+    "hmin": 0.1613,
+    "vmax": 0.15,
+    "vmin": 0
+   },
+   {
+    "group": 0,
+    "hmax": 0.1613,
+    "hmin": 0.129,
+    "vmax": 0.15,
+    "vmin": 0
+   },
+   {
+    "group": 0,
+    "hmax": 0.129,
+    "hmin": 0.0968,
+    "vmax": 0.15,
+    "vmin": 0
+   },
+   {
+    "group": 0,
+    "hmax": 0.0968,
+    "hmin": 0.0645,
+    "vmax": 0.15,
+    "vmin": 0
+   },
+   {
+    "group": 0,
+    "hmax": 0.0645,
+    "hmin": 0.0323,
+    "vmax": 0.15,
+    "vmin": 0
+   },
+   {
+    "group": 0,
+    "hmax": 0.0323,
+    "hmin": 0,
+    "vmax": 0.15,
+    "vmin": 0
+   },
+   {
+    "group": 0,
+    "hmax": 0.05,
+    "hmin": 0,
+    "vmax": 0.0556,
+    "vmin": 0
+   },
+   {
+    "group": 0,
+    "hmax": 0.05,
+    "hmin": 0,
+    "vmax": 0.1111,
+    "vmin": 0.0556
+   },
+   {
+    "group": 0,
+    "hmax": 0.05,
+    "hmin": 0,
+    "vmax": 0.1667,
+    "vmin": 0.1111
+   },
+   {
+    "group": 0,
+    "hmax": 0.05,
+    "hmin": 0,
+    "vmax": 0.2222,
+    "vmin": 0.1667
+   },
+   {
+    "group": 0,
+    "hmax": 0.05,
+    "hmin": 0,
+    "vmax": 0.2778,
+    "vmin": 0.2222
+   },
+   {
+    "group": 0,
+    "hmax": 0.05,
+    "hmin": 0,
+    "vmax": 0.3333,
+    "vmin": 0.2778
+   },
+   {
+    "group": 0,
+    "hmax": 0.05,
+    "hmin": 0,
+    "vmax": 0.3889,
+    "vmin": 0.3333
+   },
+   {
+    "group": 0,
+    "hmax": 0.05,
+    "hmin": 0,
+    "vmax": 0.4444,
+    "vmin": 0.3889
+   },
+   {
+    "group": 0,
+    "hmax": 0.05,
+    "hmin": 0,
+    "vmax": 0.5,
+    "vmin": 0.4444
+   },
+   {
+    "group": 0,
+    "hmax": 0.05,
+    "hmin": 0,
+    "vmax": 0.5556,
+    "vmin": 0.5
+   },
+   {
+    "group": 0,
+    "hmax": 0.05,
+    "hmin": 0,
+    "vmax": 0.6111,
+    "vmin": 0.5556
+   },
+   {
+    "group": 0,
+    "hmax": 0.05,
+    "hmin": 0,
+    "vmax": 0.6667,
+    "vmin": 0.6111
+   },
+   {
+    "group": 0,
+    "hmax": 0.05,
+    "hmin": 0,
+    "vmax": 0.7222,
+    "vmin": 0.6667
+   },
+   {
+    "group": 0,
+    "hmax": 0.05,
+    "hmin": 0,
+    "vmax": 0.7778,
+    "vmin": 0.7222
+   },
+   {
+    "group": 0,
+    "hmax": 0.05,
+    "hmin": 0,
+    "vmax": 0.8333,
+    "vmin": 0.7778
+   },
+   {
+    "group": 0,
+    "hmax": 0.05,
+    "hmin": 0,
+    "vmax": 0.8889,
+    "vmin": 0.8333
+   },
+   {
+    "group": 0,
+    "hmax": 0.05,
+    "hmin": 0,
+    "vmax": 0.9444,
+    "vmin": 0.8889
+   },
+   {
+    "group": 0,
+    "hmax": 0.05,
+    "hmin": 0,
+    "vmax": 1,
+    "vmin": 0.9444
+   },
+   {
+    "group": 0,
+    "hmax": 0.0313,
+    "hmin": 0,
+    "vmax": 1,
+    "vmin": 0.85
+   },
+   {
+    "group": 0,
+    "hmax": 0.0625,
+    "hmin": 0.0313,
+    "vmax": 1,
+    "vmin": 0.85
+   },
+   {
+    "group": 0,
+    "hmax": 0.0938,
+    "hmin": 0.0625,
+    "vmax": 1,
+    "vmin": 0.85
+   },
+   {
+    "group": 0,
+    "hmax": 0.125,
+    "hmin": 0.0938,
+    "vmax": 1,
+    "vmin": 0.85
+   },
+   {
+    "group": 0,
+    "hmax": 0.1563,
+    "hmin": 0.125,
+    "vmax": 1,
+    "vmin": 0.85
+   },
+   {
+    "group": 0,
+    "hmax": 0.1875,
+    "hmin": 0.1563,
+    "vmax": 1,
+    "vmin": 0.85
+   },
+   {
+    "group": 0,
+    "hmax": 0.2188,
+    "hmin": 0.1875,
+    "vmax": 1,
+    "vmin": 0.85
+   },
+   {
+    "group": 0,
+    "hmax": 0.25,
+    "hmin": 0.2188,
+    "vmax": 1,
+    "vmin": 0.85
+   },
+   {
+    "group": 0,
+    "hmax": 0.2813,
+    "hmin": 0.25,
+    "vmax": 1,
+    "vmin": 0.85
+   },
+   {
+    "group": 0,
+    "hmax": 0.3125,
+    "hmin": 0.2813,
+    "vmax": 1,
+    "vmin": 0.85
+   },
+   {
+    "group": 0,
+    "hmax": 0.3438,
+    "hmin": 0.3125,
+    "vmax": 1,
+    "vmin": 0.85
+   },
+   {
+    "group": 0,
+    "hmax": 0.375,
+    "hmin": 0.3438,
+    "vmax": 1,
+    "vmin": 0.85
+   },
+   {
+    "group": 0,
+    "hmax": 0.4063,
+    "hmin": 0.375,
+    "vmax": 1,
+    "vmin": 0.85
+   },
+   {
+    "group": 0,
+    "hmax": 0.4375,
+    "hmin": 0.4063,
+    "vmax": 1,
+    "vmin": 0.85
+   },
+   {
+    "group": 0,
+    "hmax": 0.4688,
+    "hmin": 0.4375,
+    "vmax": 1,
+    "vmin": 0.85
+   },
+   {
+    "group": 0,
+    "hmax": 0.5,
+    "hmin": 0.4688,
+    "vmax": 1,
+    "vmin": 0.85
+   },
+   {
+    "group": 0,
+    "hmax": 0.5313,
+    "hmin": 0.5,
+    "vmax": 1,
+    "vmin": 0.85
+   },
+   {
+    "group": 0,
+    "hmax": 0.5625,
+    "hmin": 0.5313,
+    "vmax": 1,
+    "vmin": 0.85
+   },
+   {
+    "group": 0,
+    "hmax": 0.5938,
+    "hmin": 0.5625,
+    "vmax": 1,
+    "vmin": 0.85
+   }
+  ],
+  "priorities": [
+   {
+    "active": true,
+    "componentId": "SYSTEMGRABBER",
+    "origin": "System",
+    "owner": "PIPEWIRE_SYSTEM:auto",
+    "priority": 245,
+    "visible": true
+   }
+  ],
+  "priorities_autoselect": true,
+  "sessions": [
+   {
+    "address": "192.168.1.30",
+    "host": "wled.local",
+    "name": "WLED",
+    "port": 80
+   }
+  ],
+  "sound": {
+   "active": true,
+   "device": "pipewire | PipeWire Sound Server | ",
+   "sound_available": [
+    "null | Discard all samples (playback) or generate zero samples (capture) | ",
+    "pipewire | PipeWire Sound Server | ",
+    "default | Default ALSA Output (currently PipeWire Media Server) | ",
+    "sysdefault:CARD=PCH | HDA Intel PCH, CX8200 Analog\nDefault Audio Device | ",
+    "front:CARD=PCH,DEV=0 | HDA Intel PCH, CX8200 Analog\nFront output / input | "
+   ]
+  },
+  "systemGrabbers": {
+   "device": "pipewire",
+   "modes": [
+    "Pipewire System Dialog selection"
+   ]
+  },
+  "videomodehdr": 0
+ },
+ "success": true,
+ "tan": 0
+}

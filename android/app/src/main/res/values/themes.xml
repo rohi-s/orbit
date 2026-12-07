@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The window, not the app. Everything visible is drawn by Compose (see ui/Theme.kt); this file only
+  decides what the *window* looks like in the fraction of a second before the first frame, and what the
+  system bars do once it is up.
+
+  The three colours below are duplicated from OrbitColors and that duplication is deliberate rather than
+  sloppy: the window background is chosen by the framework when the activity is created, before any
+  composable has run, so it cannot be read from a CompositionLocal. Getting it wrong is not cosmetic —
+  the default `Theme.Material.Light` flashed a white window on every launch in dark mode, which is the
+  most visible thing the app did.
+
+  There is no painted status bar or keyboard anywhere in Orbit's UI. The real ones draw on top, and a
+  painted one looks doubled the moment it does.
+-->
+<resources>
+    <style name="Theme.Orbit" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- OrbitColors.surface, light. -->
+        <item name="android:windowBackground">#FDFBFF</item>
+        <item name="android:colorBackground">#FDFBFF</item>
+        <!-- The system bars take the app's own ground so the seam does not show. Dark icons on it,
+             because #FDFBFF is nearly white and light icons would be invisible. -->
+        <item name="android:statusBarColor">#FDFBFF</item>
+        <item name="android:navigationBarColor">#FDFBFF</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <!-- Added in API 27; this app's minSdk is 26, where the attribute is simply ignored. The target
+             device is API 33, and without it the gesture pill is white-on-white. -->
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+    <!--
+      The unlock sheet: a card over whatever is on screen, not a screen of its own.
+
+      Modelled on Samsung's own "A new device has been found — Close / Connect" popup, which the user
+      pointed at directly. The shape matters beyond looks: a full-screen takeover is what a *demand*
+      looks like, and this is a *request* that should be trivial to dismiss. `windowIsFloating` plus a
+      dimmed backdrop gives the card; `windowCloseOnTouchOutside` means tapping away is a refusal,
+      which is the behaviour someone would expect from the popup it imitates.
+
+      No window background colour is set, because a floating window with a background paints a second
+      card behind the real one — the same doubling this file's note warns about for status bars.
+    -->
+    <style name="Theme.Orbit.Sheet" parent="android:Theme.Material.Light.Dialog.NoActionBar">
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowCloseOnTouchOutside">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.45</item>
+        <!-- Sits at the bottom, under the thumb, like the popup it is modelled on. -->
+        <item name="android:windowAnimationStyle">@android:style/Animation.InputMethod</item>
+        <item name="android:gravity">bottom</item>
+    </style>
+</resources>

@@ -1,0 +1,31 @@
+<!--
+  The barbell, with no background plate behind it.
+
+  Adaptive icons mask BOTH layers, so with a transparent background the artwork has to sit inside
+  the safe zone or the launcher's circle will shear the ends off the bar. The safe zone is the
+  centre 66 of 108, i.e. 21..87 — every coordinate below stays inside it, which is why the bar is
+  shorter than it looks like it should be.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+
+    <!-- bar -->
+    <path android:pathData="M38,50.5h32v7h-32z">
+        <aapt:attr xmlns:aapt="http://schemas.android.com/aapt" name="android:fillColor">
+            <gradient android:startX="38" android:startY="54" android:endX="70" android:endY="54"
+                android:type="linear">
+                <item android:offset="0" android:color="#FF6B4BEF"/>
+                <item android:offset="1" android:color="#FFA98CFF"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- inner plates -->
+    <path android:pathData="M30,40h9v28h-9z" android:fillColor="#FF8B6BFF"/>
+    <path android:pathData="M69,40h9v28h-9z" android:fillColor="#FF8B6BFF"/>
+
+    <!-- outer plates -->
+    <path android:pathData="M21,45.5h7v17h-7z" android:fillColor="#FF5B3FE0"/>
+    <path android:pathData="M80,45.5h7v17h-7z" android:fillColor="#FF5B3FE0"/>
+</vector>

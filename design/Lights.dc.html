@@ -1,0 +1,270 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap">
+  <style>
+    body { margin: 0; font-family: 'Roboto Flex', Roboto, system-ui, sans-serif; }
+    a { color: #A78BFA; } a:hover { color: #7C3AED; }
+    .num { font-variant-numeric: tabular-nums; }
+  </style>
+</helmet>
+
+<div style="width: 900px; padding: 38px; background: {{page}}; color: {{fg}}; display: flex; gap: 30px; align-items: flex-start">
+
+  <div style="width: 411px; height: 870px; background: {{surface}}; border-radius: 30px; border: 1px solid {{line}}; overflow: hidden; display: flex; flex-direction: column; flex-shrink: 0; box-shadow: 0 18px 50px rgba(0,0,0,{{shadow}})">
+
+    <div style="padding: 20px 18px 14px 18px; display: flex; align-items: center; gap: 12px">
+      <svg width="21" height="21" viewBox="0 0 20 20" fill="none" stroke="{{fg}}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12.4 4.6L7 10l5.4 5.4"/></svg>
+      <div style="display: flex; flex-direction: column; gap: 1px; flex-grow: 1">
+        <div style="font-size: 19px; font-weight: 700">Room</div>
+        <div class="num" style="font-size: 12px; color: {{dim}}">99 LEDs · ESP at .111 · NTP locked</div>
+      </div>
+    </div>
+
+    <div style="flex-grow: 1; padding: 0 16px; display: flex; flex-direction: column; gap: 13px; overflow: hidden">
+
+      <!-- the strip, and its two ambient modes -->
+      <div style="border-radius: 22px; padding: 17px; background: {{accentSoft}}; display: flex; flex-direction: column; gap: 15px">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <div style="width: 42px; height: 42px; border-radius: 14px; background: {{accent}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+            <svg width="21" height="21" viewBox="0 0 20 20" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.4 15.4h5.2M8.2 17.6h3.6"/><path d="M10 2.4a5 5 0 0 1 3 9v2.4H7v-2.4a5 5 0 0 1 3-9z"/></svg>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1">
+            <div style="font-size: 16px; font-weight: 700">Bias light</div>
+            <div style="font-size: 12px; color: {{accentText}}">following the laptop's audio</div>
+          </div>
+          <div style="width: 50px; height: 30px; border-radius: 15px; background: {{accent}}; padding: 3px; display: flex; justify-content: flex-end">
+            <div style="width: 24px; height: 24px; border-radius: 12px; background: #ffffff"></div>
+          </div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 11px">
+          <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="{{dim}}" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="3.4"/><path d="M10 1.8v2M10 16.2v2M1.8 10h2M16.2 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M15.8 4.2l-1.4 1.4M5.6 14.4l-1.4 1.4"/></svg>
+          <div style="flex-grow: 1; height: 5px; border-radius: 3px; background: {{track}}; position: relative">
+            <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 78%; background: {{accent}}; border-radius: 3px"></div>
+            <div style="position: absolute; left: 78%; top: -5px; width: 15px; height: 15px; border-radius: 8px; background: {{accent}}; margin-left: -7px"></div>
+          </div>
+          <div class="num" style="font-size: 12px; color: {{dim}}; min-width: 30px; text-align: right">78%</div>
+        </div>
+
+        <!-- every source the strip can follow, with what is actually live today -->
+        <div style="display: flex; flex-direction: column; gap: 7px">
+          <div style="font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; color: {{dim}}">Following</div>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px">
+            <sc-for list="{{modes}}" as="m" hint-placeholder-count="6">
+              <div style="border-radius: 14px; padding: 10px 8px; background: {{m.bg}}; border: {{m.border}}; display: flex; flex-direction: column; align-items: center; gap: 7px; opacity: {{m.op}}; min-height: 44px">
+                <div style="height: 30px; width: 100%; display: flex; align-items: center; justify-content: center">
+                  <sc-if value="{{m.isPerimeter}}" hint-placeholder-val="{{true}}">
+                    <div style="width: 40px; height: 26px; border: 3px solid {{m.ink}}; border-radius: 4px"></div>
+                  </sc-if>
+                  <sc-if value="{{m.isEdge}}" hint-placeholder-val="{{true}}">
+                    <div style="width: 40px; height: 26px; display: flex; justify-content: space-between; align-items: flex-end">
+                      <div style="width: 4px; height: 60%; background: {{m.ink}}; border-radius: 2px"></div>
+                      <div style="width: 4px; height: 100%; background: {{m.ink}}; border-radius: 2px"></div>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{m.isPlain}}" hint-placeholder-val="{{true}}">
+                    <svg width="23" height="23" viewBox="0 0 20 20" fill="none" stroke="{{m.ink}}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{m.d}}"/></svg>
+                  </sc-if>
+                </div>
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 2px">
+                  <div style="font-size: 11.5px; font-weight: 700; color: {{m.ink}}; text-align: center">{{m.name}}</div>
+                  <div style="font-size: 9.5px; color: {{m.subInk}}; text-align: center">{{m.sub}}</div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <!-- the ESP room, actuators grouped by risk -->
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px">
+          <div style="font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; color: {{dim}}">The room</div>
+          <div class="num" style="font-size: 11px; color: #3fb950">measured state</div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px">
+          <sc-for list="{{devices}}" as="dv" hint-placeholder-count="4">
+            <div style="border-radius: 18px; padding: 14px; background: {{dv.bg}}; display: flex; flex-direction: column; gap: 10px; min-height: 44px">
+              <div style="display: flex; align-items: flex-start; gap: 9px">
+                <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1">
+                  <div style="font-size: 14px; font-weight: 700; color: {{dv.ink}}">{{dv.name}}</div>
+                  <div class="num" style="font-size: 11px; color: {{dv.sub}}">{{dv.state}}</div>
+                </div>
+                <div style="width: 40px; height: 24px; border-radius: 12px; background: {{dv.knobTrack}}; padding: 2px; display: flex; justify-content: {{dv.knobAt}}">
+                  <div style="width: 20px; height: 20px; border-radius: 10px; background: {{dv.knobInk}}"></div>
+                </div>
+              </div>
+              <sc-if value="{{dv.hasSteps}}" hint-placeholder-val="{{true}}">
+                <div style="display: flex; gap: 4px">
+                  <sc-for list="{{dv.steps}}" as="st" hint-placeholder-count="5">
+                    <div style="flex-grow: 1; height: 6px; border-radius: 3px; background: {{st.on}}"></div>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 7px">
+        <div style="font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; color: {{dim}}; padding: 0 4px">Dimmer · three commands, not a level</div>
+        <div style="display: flex; gap: 7px">
+          <sc-for list="{{dimmer}}" as="dm" hint-placeholder-count="3">
+            <div style="flex-grow: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: {{dm.bg}}">
+              <div style="font-size: 12.5px; font-weight: 700; color: {{dm.ink}}">{{dm.name}}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; color: {{dim}}; padding: 0 4px">Colour</div>
+        <div style="display: flex; gap: 7px; flex-wrap: wrap">
+          <sc-for list="{{swatches}}" as="sw2" hint-placeholder-count="12">
+            <div style="width: 44px; height: 44px; border-radius: 14px; background: {{sw2.hex}}; border: {{sw2.ring}}"></div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; align-items: center; gap: 8px; padding: 0 4px">
+          <div style="font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; color: {{dim}}">Animation</div>
+          <div style="flex-grow: 1"></div>
+          <div class="num" style="font-size: 11px; color: {{dim}}">220 available</div>
+        </div>
+        <div style="border-radius: 16px; background: {{card}}; padding: 12px 14px; display: flex; align-items: center; gap: 10px; min-height: 44px">
+          <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="{{dim}}" stroke-width="1.7" stroke-linecap="round"><circle cx="8.8" cy="8.8" r="5.4"/><path d="M12.8 12.8l4 4"/></svg>
+          <div style="font-size: 13px; color: {{dim}}; flex-grow: 1">search animations</div>
+        </div>
+        <div style="display: flex; gap: 7px; flex-wrap: wrap">
+          <sc-for list="{{fx}}" as="f" hint-placeholder-count="5">
+            <div style="min-height: 44px; display: flex; align-items: center; padding: 0 15px; border-radius: 999px; background: {{f.bg}}">
+              <div style="font-size: 12.5px; font-weight: {{f.weight}}; color: {{f.ink}}">{{f.name}}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <!-- profiles -->
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; color: {{dim}}; padding: 0 4px">Profiles</div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap">
+          <sc-for list="{{profiles}}" as="pf" hint-placeholder-count="4">
+            <div style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: {{pf.bg}}">
+              <div style="width: 7px; height: 7px; border-radius: 4px; background: {{pf.dot}}"></div>
+              <div style="font-size: 13px; font-weight: {{pf.weight}}; color: {{pf.ink}}">{{pf.name}}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 18px; padding-top: 8px; max-width: 380px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <div style="font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: {{dim}}">Lights and the room</div>
+      <div style="font-size: 26px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2">roomcontrol, folded<br>into Orbit</div>
+    </div>
+    <div style="font-size: 13.5px; color: {{dim}}; line-height: 1.65">Same theme, same accent, same tab bar — reached from the Lights tile on Home rather than a separate app. This is the merge you confirmed.</div>
+    <div style="display: flex; flex-direction: column; gap: 11px">
+      <div style="display: flex; gap: 10px"><div style="width: 3px; border-radius: 2px; background: {{accent}}; flex-shrink: 0"></div><div style="font-size: 13px; color: {{dim}}; line-height: 1.6"><strong style="color: {{fg}}">Six sources, and the two audio ones are drawn as what they look like.</strong> Screen is HyperHDR grabbing pixels at 20fps and works today; Mic is greyed because it needs the Node firmware's own microphone.</div></div>
+      <div style="display: flex; gap: 10px"><div style="width: 3px; border-radius: 2px; background: #3fb950; flex-shrink: 0"></div><div style="font-size: 13px; color: {{dim}}; line-height: 1.6"><strong style="color: {{fg}}">“Measured state”, not assumed.</strong> The ESP reports what the relays are actually doing, so a switch flipped on the wall shows up here.</div></div>
+      <div style="display: flex; gap: 10px"><div style="width: 3px; border-radius: 2px; background: #d29922; flex-shrink: 0"></div><div style="font-size: 13px; color: {{dim}}; line-height: 1.6"><strong style="color: {{fg}}">One tap, one change.</strong> No rapid-toggle affordance anywhere — the firmware documents an inrush risk from relays latching together, so the UI must not invite it.</div></div>
+      <div style="display: flex; gap: 10px"><div style="width: 3px; border-radius: 2px; background: {{accent}}; flex-shrink: 0"></div><div style="font-size: 13px; color: {{dim}}; line-height: 1.6"><strong style="color: {{fg}}">Twelve swatches and a searchable animation list</strong>, carried over from roomcontrol — it had the right instinct that 220 effects is far too many for a dropdown.</div></div>
+      <div style="display: flex; gap: 10px"><div style="width: 3px; border-radius: 2px; background: {{dim}}; flex-shrink: 0"></div><div style="font-size: 13px; color: {{dim}}; line-height: 1.6"><strong style="color: {{fg}}">The dimmer is not a brightness slider.</strong> `/dim?mode=` takes three values and the firmware names them Dim all, Dim lights and Undim — so they are three buttons. The fan genuinely is stepped, so it gets segments.</div></div>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+<script data-dc-script data-props='{"dark":{"editor":"boolean","default":true}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const d = this.props.dark ?? true;
+    const fg = d ? '#e8e3ee' : '#1c1a20';
+    const dim = d ? '#a09aa9' : '#6b6672';
+    const accent = d ? '#A78BFA' : '#7C3AED';
+    const card = d ? '#221f28' : '#f3eff8';
+    const on = d ? 'rgba(167,139,250,0.16)' : 'rgba(124,58,237,0.11)';
+    const modeOn = d ? 'rgba(167,139,250,0.10)' : 'rgba(124,58,237,0.07)';
+    const seg = (n, total) => Array.from({ length: total }, (_, i) => ({ on: i < n ? accent : (d ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.10)') }));
+    const sw = (isOn) => ({
+      knobTrack: isOn ? accent : (d ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.12)'),
+      knobInk: isOn ? '#ffffff' : (d ? 'rgba(255,255,255,0.55)' : 'rgba(0,0,0,0.35)'),
+      knobAt: isOn ? 'flex-end' : 'flex-start',
+    });
+    return {
+      page: d ? '#111013' : '#eae6ef',
+      surface: d ? '#17151b' : '#fdfbff',
+      line: d ? 'rgba(255,255,255,0.09)' : 'rgba(0,0,0,0.09)',
+      shadow: d ? '0.6' : '0.14',
+      accentSoft: d ? 'rgba(167,139,250,0.13)' : 'rgba(124,58,237,0.09)',
+      modeOnBg: modeOn,
+      stripDash: d ? 'rgba(255,255,255,0.28)' : 'rgba(0,0,0,0.22)',
+      track: d ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.12)',
+      fg, dim, accent, accentText: accent, card,
+      devices: [
+        { name: 'Ceiling', state: 'on',  bg: on,   ink: fg, sub: accent, hasSteps: false, steps: [], hasActions: false, actions: [], ...sw(true) },
+        { name: 'Lamp',    state: 'off', bg: card, ink: fg, sub: dim,    hasSteps: false, steps: [], hasActions: false, actions: [], ...sw(false) },
+        { name: 'Fan',     state: 'step 3 of 4', bg: on, ink: fg, sub: accent, hasSteps: true, steps: seg(3, 4), hasActions: false, actions: [], ...sw(true) },
+      ],
+      // Not a slider. `/dim?mode=` takes 0, 1 or 2, and the firmware's own buttons name them
+      // "Dim All", "Dim Lights" and "Undim" — three commands forwarded to the Arduino as {"dim":n}.
+      // A brightness track here would invent a level the hardware does not have.
+      dimmer: [
+        { name: 'Dim all',    bg: card, ink: fg },
+        { name: 'Dim lights', bg: on,   ink: accent },
+        { name: 'Undim',      bg: card, ink: fg },
+      ],
+      modes: [
+        { name: 'Screen',    sub: 'HyperHDR · 20fps', isPerimeter: false, isEdge: false, isPlain: true,
+          d: 'M2.4 4.2h15.2v9.4H2.4zM7.4 17h5.2', bg: card, border: 'none', ink: fg, subInk: dim, op: 1 },
+        { name: 'Perimeter', sub: 'audio, split L/R', isPerimeter: true, isEdge: false, isPlain: false,
+          d: '', bg: modeOn, border: '2px solid ' + accent, ink: accent, subInk: accent, op: 1 },
+        { name: 'Edge VU',   sub: 'audio, per channel', isPerimeter: false, isEdge: true, isPlain: false,
+          d: '', bg: card, border: 'none', ink: fg, subInk: dim, op: 1 },
+        { name: 'Mic',       sub: 'needs Node firmware', isPerimeter: false, isEdge: false, isPlain: true,
+          d: 'M10 2.4a2.6 2.6 0 0 1 2.6 2.6v4a2.6 2.6 0 0 1-5.2 0v-4A2.6 2.6 0 0 1 10 2.4zM5.4 9.6a4.6 4.6 0 0 0 9.2 0M10 14.2v3.4',
+          bg: card, border: 'none', ink: fg, subInk: '#d29922', op: 0.5 },
+        { name: 'Colour',    sub: 'plain, and effects', isPerimeter: false, isEdge: false, isPlain: true,
+          d: 'M10 2.6c4 0 7.4 3.2 7.4 7.2 0 2.4-1.8 3.4-3.4 3.4h-1.2c-1 0-1.8.8-1.8 1.8 0 .6.2.9.2 1.4 0 .6-.5 1-1.2 1a7.4 7.4 0 0 1 0-14.8z',
+          bg: card, border: 'none', ink: fg, subInk: dim, op: 1 },
+        { name: 'Off',       sub: 'strip dark', isPerimeter: false, isEdge: false, isPlain: true,
+          d: 'M10 3.4v7.2M5.6 5.4a6 6 0 1 0 8.8 0', bg: card, border: 'none', ink: fg, subInk: dim, op: 1 },
+      ],
+      swatches: [
+        { hex: '#ffb46b', ring: 'none' }, { hex: '#ffffff', ring: 'none' },
+        { hex: '#ff4d4d', ring: 'none' }, { hex: '#ff8c1a', ring: 'none' },
+        { hex: '#ffd11a', ring: 'none' }, { hex: '#e0b000', ring: 'none' },
+        { hex: '#9ae600', ring: 'none' }, { hex: '#25d366', ring: 'none' },
+        { hex: '#22d3ee', ring: 'none' }, { hex: '#3b82f6', ring: 'none' },
+        { hex: '#7C3AED', ring: '3px solid ' + (d ? '#ffffff' : '#1c1a20') },
+        { hex: '#ff5fa2', ring: 'none' },
+      ],
+      fx: [
+        { name: 'Solid',     bg: on,   ink: accent, weight: '700' },
+        { name: 'Breathe',   bg: card, ink: fg, weight: '400' },
+        { name: 'Colorloop', bg: card, ink: fg, weight: '400' },
+        { name: 'Fireworks', bg: card, ink: fg, weight: '400' },
+        { name: 'Twinkle',   bg: card, ink: fg, weight: '400' },
+      ],
+      profiles: [
+        { name: 'Evening', dot: accent, bg: on,   ink: fg, weight: '700' },
+        { name: 'Focus',   dot: dim,    bg: card, ink: fg, weight: '400' },
+        { name: 'Movie',   dot: dim,    bg: card, ink: fg, weight: '400' },
+        { name: 'Sleep',   dot: dim,    bg: card, ink: fg, weight: '400' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

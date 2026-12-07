@@ -1,0 +1,903 @@
+#if __has_include("secrets.h")
+#include "secrets.h"
+#else
+#error "secrets.h is missing: copy secrets.h.example to secrets.h and fill it in"
+#endif
+
+#include <ESP8266WiFi.h>
+#include <ESP8266WebServer.h>
+#include <ESP8266mDNS.h>
+#include <ArduinoOTA.h>
+#include <SoftwareSerial.h>
+#include <IRremoteESP8266.h>
+#include <IRrecv.h>
+#include <IRutils.h>
+#include <WiFiUdp.h>
+#include <NTPClient.h>
+#include <EEPROM.h>
+
+// =========================================================================
+// EXPLICIT FUNCTION PROTOTYPES (Fixes the 'not declared in this scope' bug)
+// =========================================================================
+void saveAlarms();
+void loadAlarms();
+void sendWakeOnLan(const char* macStr);
+void checkAlarms();
+void setupOTA();
+void handleRelayToggle();
+void handleFanSpeed();
+void handleDim();
+void handleACcontrol();
+void handleWakeSystem();
+void handleGetAlarms();
+void handleSaveAlarm();
+void handleVC();
+void handleVCCommand(byte cmd);
+void handleIRcodes();
+void handleClearAlarms();
+void handleClearAlarm();
+void handleStatus();
+void clearAllAlarms();
+void clearAlarm(int id);
+void runAction(uint8_t action);
+void enqueueAction(uint8_t action);
+void processActionQueue();
+void handleSetStagger();
+void addLog(const char* src, const char* msg);
+bool guard();
+int findButtonByCode(uint32_t code);
+
+// Environment Configurations
+const char* ssid = WIFI_SSID;      // from secrets.h (gitignored)
+const char* password = WIFI_PASSWORD;  // from secrets.h (gitignored)
+const uint16_t recv_pin = D7;
+IRrecv irrecv(recv_pin);
+decode_results results;
+
+unsigned long lastIRTime = 0;
+uint32_t lastCode = 0;
+const uint16_t irDebounce = 500;
+
+// Voice Assistant Tracking Variables
+bool voiceListening = false;
+unsigned long voiceListeningStart = 0;
+
+// Wake-on-LAN Targets
+const char* targetMac = "de:ad:be:ef:00:09"; 
+IPAddress broadcastIP(192, 168, 1, 255);
+// Network Hardware Parameters
+IPAddress local_IP(192, 168, 1, 111);
+IPAddress gateway(192, 168, 1, 1);
+IPAddress subnet(255, 255, 255, 0);
+IPAddress dns(8, 8, 8, 8);
+
+unsigned long lastWiFiCheck = 0;
+const unsigned long wifiCheckInterval = 10000;
+bool wasConnected = false;
+ESP8266WebServer server(80);
+WiFiUDP udpClient;
+WiFiUDP ntpUDP;
+
+// NTP Throttling / Sync Gate
+unsigned long lastNTPUpdateTime = 0;
+bool timeSynced = false;          // Alarms are frozen until real wall-clock time exists
+const unsigned long ntpRetryInterval = 15000;   // Aggressive retry while unsynced
+const unsigned long ntpUpdateInterval = 300000; // Relaxed re-sync once locked
+const unsigned long MIN_VALID_EPOCH = 1767225600UL; // 2026-01-01, rejects the 1970 fallback clock
+
+const uint8_t MAX_ACTIONS = 4; // Actions a single schedule may chain
+
+// EEPROM layout signature. Any foreign flash image (e.g. a WLED install) leaves
+// arbitrary bytes here; without this guard those bytes load as live alarms.
+// Magic bumped to 0xA51D for the multi-action slot layout: an old-format table would
+// otherwise be read with the wrong stride and produce nonsense schedules.
+const uint16_t EEPROM_MAGIC = 0xA51D;
+const int EEPROM_ADDR_MAGIC   = 0;   // 2 bytes
+const int EEPROM_ADDR_STAGGER = 2;   // 1 byte, deciseconds between chained actions
+const int EEPROM_ADDR_BOOTS   = 4;   // 2 bytes, persistent boot counter
+const int EEPROM_ADDR_ALARMS  = 8;   // 10 slots x 10 bytes = 100
+const int ALARM_RECORD_SIZE   = 6 + MAX_ACTIONS;
+
+// Chained actions are spaced out rather than fired together - several relays latching
+// on the same millisecond is a real inrush/brownout risk on a shared supply.
+uint8_t staggerDs = 15;              // deciseconds (1.5s default), 1-50
+uint16_t bootCount = 0;
+String resetReason = "";
+
+// Pending action queue. Runs from loop() so the stagger never blocks OTA or the
+// web server the way a delay() would.
+const int QUEUE_SIZE = 12;
+uint8_t actQueue[QUEUE_SIZE];
+int qHead = 0, qCount = 0;
+unsigned long nextActionAt = 0;
+
+// VC-02 serial frame reassembly state
+bool vcHeaderSeen = false;
+unsigned long vcHeaderTime = 0;
+const unsigned long vcFrameTimeout = 150;
+const byte VC_HEADER = 0x20;
+
+NTPClient timeClient(ntpUDP, "pool.ntp.org", 19800, 60000); // IST Offset (+5:30)
+
+SoftwareSerial Serial2(D6, D5); // RX, TX
+
+const int NUM_BUTTONS = 12;
+const int CODES_PER_BUTTON = 3;
+uint32_t irCodes[NUM_BUTTONS][CODES_PER_BUTTON] = {
+  {0x73808C, 0x778088, 0x7B8084}, // Button 0 - POWER
+  {0x17E088, 0x1BE084, 0x13E08C}, // Button 1 - SWEEP
+  {0xE71088, 0xEB1084, 0xE3108C}, // Button 2 - TURBO
+  {0xA75088, 0xAB5084, 0xA3508C}, // Button 3 - TEMP +
+  {0x47B088, 0x4BB084, 0x43B08C}, // Button 4 - TEMP -
+  {0x27D088, 0x2BD084, 0x23D08C}, // Button 5 - TIMER
+  {0xC73088, 0xCB3084, 0xC3308C}, // Button 6 - COOL
+  {0x877088, 0x8B7084, 0x83708C}, // Button 7 - DRY
+  {0xBF084, 0x3F08C, 0x7F088},    // Button 8 - FAN
+  {0xF30884, 0xFD088C, 0xFB0888}, // Button 9 - FAN SPEED
+  {0x738884, 0x7D888C, 0x7B8888}, // Button 10 - SLEEP
+  {0x33C884, 0x3DC88C, 0x3BC888}, // Button 11 - ENERGY SAVING
+};
+
+struct AlarmSlot {
+  bool enabled;
+  uint8_t hour;
+  uint8_t minute;
+  uint8_t days;
+  bool oneTime;
+  uint8_t count;                  // How many entries of actions[] are in use
+  uint8_t actions[MAX_ACTIONS];
+};
+AlarmSlot alarms[10];
+int lastCheckedMinute = -1;
+
+// Highest valid action id. Actions 0-4 keep their original meaning so previously
+// saved schedules survive; 5-14 are the OFF / scene / fan-speed additions;
+// 15-26 map onto the 12 AC remote buttons.
+const uint8_t MAX_ACTION = 26;
+const uint8_t ACTION_AC_BASE = 15;
+
+// Per-slot fire bookkeeping (RAM only). Lets an alarm survive a skipped minute
+// without ever firing twice for the same scheduled instant.
+int alarmFiredDay[10];
+int alarmFiredMin[10];
+
+// Rolling activity log surfaced at /api/status, so a stray relay flip can be traced
+// to its actual source (web / voice / IR / schedule) instead of guessed at.
+struct LogEntry {
+  char t[6];
+  char s[5];
+  char m[26];
+};
+const int LOG_SIZE = 14;
+LogEntry eventLog[LOG_SIZE];
+int logCount = 0;
+int logNext = 0;
+
+// =========================================================================
+// ASYNC WEB UI DATA LAYER LITERAL
+// =========================================================================
+#include "webpage.h"
+
+void saveAlarms() {
+  EEPROM.write(EEPROM_ADDR_MAGIC, (byte)(EEPROM_MAGIC & 0xFF));
+  EEPROM.write(EEPROM_ADDR_MAGIC + 1, (byte)(EEPROM_MAGIC >> 8));
+  EEPROM.write(EEPROM_ADDR_STAGGER, staggerDs);
+
+  int addr = EEPROM_ADDR_ALARMS;
+  for (int i = 0; i < 10; i++) {
+    EEPROM.write(addr++, alarms[i].enabled ? 1 : 0);
+    EEPROM.write(addr++, alarms[i].hour);
+    EEPROM.write(addr++, alarms[i].minute);
+    EEPROM.write(addr++, alarms[i].days);
+    EEPROM.write(addr++, alarms[i].oneTime ? 1 : 0);
+    EEPROM.write(addr++, alarms[i].count);
+    for (int k = 0; k < MAX_ACTIONS; k++) EEPROM.write(addr++, alarms[i].actions[k]);
+  }
+  EEPROM.commit();
+}
+
+void addLog(const char* src, const char* msg) {
+  LogEntry &e = eventLog[logNext];
+  if (timeSynced) {
+    snprintf(e.t, sizeof(e.t), "%02d:%02d", timeClient.getHours(), timeClient.getMinutes());
+  } else {
+    strncpy(e.t, "--:--", sizeof(e.t));
+  }
+  e.t[sizeof(e.t) - 1] = 0;
+  strncpy(e.s, src, sizeof(e.s) - 1); e.s[sizeof(e.s) - 1] = 0;
+  strncpy(e.m, msg, sizeof(e.m) - 1); e.m[sizeof(e.m) - 1] = 0;
+
+  logNext = (logNext + 1) % LOG_SIZE;
+  if (logCount < LOG_SIZE) logCount++;
+  Serial.printf("[%s] %-4s %s\n", e.t, e.s, e.m);
+}
+
+// Every state-changing endpoint here is a GET, so a page open in any browser on this
+// network - or a DNS-rebinding attack from the internet - could fire relay commands
+// blind. Requiring the Host header to name this device by IP or an mDNS .local name
+// blocks that, while leaving normal LAN access untouched.
+bool guard() {
+  String h = server.hostHeader();
+  if (h.length() == 0) return true;
+
+  int colon = h.indexOf(':');
+  if (colon >= 0) h = h.substring(0, colon);
+  h.toLowerCase();
+
+  bool ipLiteral = true;
+  bool hasDot = false;
+  for (unsigned int i = 0; i < h.length(); i++) {
+    if (h[i] == '.') hasDot = true;
+    if (!isDigit(h[i]) && h[i] != '.') ipLiteral = false;
+  }
+
+  // A rebinding attacker must use a domain they own, which is always multi-label
+  // (evil.example.com). Bare single-label names like "esp8266" or a router-assigned
+  // hostname cannot be one, so rejecting them only locked out legitimate access.
+  if (ipLiteral || !hasDot || h.endsWith(".local")) return true;
+
+  addLog("SEC", "Bad Host blocked");
+  server.send(403, "text/plain", "Forbidden");
+  return false;
+}
+
+// Single dispatch point for scheduled actions. 0-4 are the original set; the rest add
+// the OFF direction and fan speeds, which the schedule UI previously could not reach.
+void runAction(uint8_t action) {
+  switch (action) {
+    case 0:  sendWakeOnLan(targetMac); break;
+    case 1:  Serial2.println("{\"ON\":0}"); break;
+    case 2:  Serial2.println("{\"ON\":1}"); break;
+    case 3:  Serial2.println("{\"ON\":2}"); break;
+    case 4:  Serial2.println("{\"dim\":0}"); break;
+    case 5:  Serial2.println("{\"OFF\":0}"); break;
+    case 6:  Serial2.println("{\"OFF\":1}"); break;
+    case 7:  Serial2.println("{\"OFF\":2}"); break;
+    case 8:  Serial2.println("{\"dim\":1}"); break;
+    case 9:  Serial2.println("{\"dim\":2}"); break;
+    case 10: Serial2.println("{\"fanSpeed\":0}"); break;
+    case 11: Serial2.println("{\"fanSpeed\":1}"); break;
+    case 12: Serial2.println("{\"fanSpeed\":2}"); break;
+    case 13: Serial2.println("{\"fanSpeed\":3}"); break;
+    case 14: Serial2.println("{\"fanSpeed\":4}"); break;
+    default:
+      // 15..26 are the AC remote buttons 0..11. Routed through the same
+      // {"ACcontrol":n} path the web and voice handlers use, so the Arduino keeps
+      // its rolling-code index in step with the real handset.
+      if (action >= ACTION_AC_BASE && action <= MAX_ACTION) {
+        Serial2.println("{\"ACcontrol\":" + String(action - ACTION_AC_BASE) + "}");
+      }
+      break;
+  }
+}
+
+void clearAlarm(int id) {
+  alarms[id].enabled = false;
+  alarms[id].hour = 0;
+  alarms[id].minute = 0;
+  alarms[id].days = 0;
+  alarms[id].oneTime = false;
+  alarms[id].count = 1;
+  for (int k = 0; k < MAX_ACTIONS; k++) alarms[id].actions[k] = 0;
+  alarmFiredDay[id] = -1;
+  alarmFiredMin[id] = -1;
+}
+
+void enqueueAction(uint8_t action) {
+  if (qCount >= QUEUE_SIZE) {
+    addLog("SCHD", "Queue full, dropped");
+    return;
+  }
+  actQueue[(qHead + qCount) % QUEUE_SIZE] = action;
+  qCount++;
+}
+
+// One action per pass, never closer together than the configured stagger. Spacing is
+// enforced from the moment an action actually runs, so even if the loop stalls the
+// queue drains paced rather than dumping everything at once.
+void processActionQueue() {
+  if (qCount == 0) return;
+  unsigned long now = millis();
+  if ((long)(now - nextActionAt) < 0) return;
+
+  uint8_t action = actQueue[qHead];
+  qHead = (qHead + 1) % QUEUE_SIZE;
+  qCount--;
+
+  runAction(action);
+  nextActionAt = now + (unsigned long)staggerDs * 100UL;
+}
+
+void clearAllAlarms() {
+  for (int i = 0; i < 10; i++) clearAlarm(i);
+}
+
+void loadAlarms() {
+  uint16_t magic = EEPROM.read(EEPROM_ADDR_MAGIC) | ((uint16_t)EEPROM.read(EEPROM_ADDR_MAGIC + 1) << 8);
+
+  // No valid signature => the EEPROM region holds leftovers from another firmware
+  // (or a virgin chip). Treat every byte as untrusted and start from a blank table
+  // instead of resurrecting garbage as enabled schedules.
+  if (magic != EEPROM_MAGIC) {
+    Serial.println("EEPROM signature missing - wiping stale alarm region");
+    clearAllAlarms();
+    staggerDs = 15;
+    saveAlarms();
+    return;
+  }
+
+  staggerDs = EEPROM.read(EEPROM_ADDR_STAGGER);
+  if (staggerDs < 1 || staggerDs > 50) staggerDs = 15;
+
+  int addr = EEPROM_ADDR_ALARMS;
+  for (int i = 0; i < 10; i++) {
+    byte en     = EEPROM.read(addr++);
+    byte hour   = EEPROM.read(addr++);
+    byte minute = EEPROM.read(addr++);
+    byte days   = EEPROM.read(addr++);
+    byte ot     = EEPROM.read(addr++);
+    byte count  = EEPROM.read(addr++);
+    byte acts[MAX_ACTIONS];
+    for (int k = 0; k < MAX_ACTIONS; k++) acts[k] = EEPROM.read(addr++);
+
+    // Reject the whole record if any field is out of range rather than clamping a
+    // corrupt slot into a valid-looking (and firing) alarm.
+    bool sane = (en <= 1) && (ot <= 1) && (hour <= 23) && (minute <= 59) &&
+                (count >= 1) && (count <= MAX_ACTIONS) && ((days & 0x80) == 0);
+    if (sane) {
+      for (int k = 0; k < count; k++) {
+        if (acts[k] > MAX_ACTION) { sane = false; break; }
+      }
+    }
+
+    if (!sane) {
+      clearAlarm(i);
+      continue;
+    }
+
+    alarms[i].enabled = (en == 1);
+    alarms[i].hour = hour;
+    alarms[i].minute = minute;
+    alarms[i].days = days & 0x7F;
+    alarms[i].oneTime = (ot == 1);
+    alarms[i].count = count;
+    for (int k = 0; k < MAX_ACTIONS; k++) alarms[i].actions[k] = (k < count) ? acts[k] : 0;
+
+    // A repeating alarm with no weekdays selected can never fire; disable it so it
+    // cannot be misread as active.
+    if (!alarms[i].oneTime && alarms[i].days == 0) alarms[i].enabled = false;
+  }
+}
+
+void sendWakeOnLan(const char* macStr) {
+  unsigned int imac[6]; 
+  sscanf(macStr, "%x:%x:%x:%x:%x:%x", &imac[0], &imac[1], &imac[2], &imac[3], &imac[4], &imac[5]);
+  
+  byte mac[6];
+  for (int i = 0; i < 6; i++) {
+    mac[i] = (byte)imac[i];
+  }
+  
+  byte packet[102];
+  for (int i = 0; i < 6; i++) packet[i] = 0xFF;
+  for (int i = 1; i <= 16; i++) memcpy(&packet[i * 6], mac, 6);
+  
+  // FIX: Force the router to broadcast the packet even if the laptop is off the client list
+  IPAddress universalBroadcast(255, 255, 255, 255);
+  
+  udpClient.beginPacket(universalBroadcast, 9);
+  udpClient.write(packet, sizeof(packet));
+  udpClient.endPacket();
+  
+  Serial.println("WoL Magic Packet fired via Universal Broadcast!");
+}
+
+void checkAlarms() {
+  unsigned long currentMillis = millis();
+  unsigned long interval = timeSynced ? ntpUpdateInterval : ntpRetryInterval;
+
+  if (lastNTPUpdateTime == 0 || currentMillis - lastNTPUpdateTime >= interval) {
+    lastNTPUpdateTime = currentMillis;
+    timeClient.update();
+    if (timeClient.getEpochTime() >= MIN_VALID_EPOCH) {
+      if (!timeSynced) {
+        timeSynced = true;
+        lastCheckedMinute = timeClient.getMinutes();
+        // Mark anything already due as handled, so the moment we learn the real time
+        // is never itself the trigger for a backlog of alarms.
+        int nowMin = timeClient.getHours() * 60 + timeClient.getMinutes();
+        int today = timeClient.getDay();
+        for (int i = 0; i < 10; i++) {
+          int slot = alarms[i].hour * 60 + alarms[i].minute;
+          int late = nowMin - slot;
+          if (late >= 0 && late <= 1) { alarmFiredDay[i] = today; alarmFiredMin[i] = slot; }
+        }
+        addLog("SYS", "NTP locked, armed");
+      }
+    }
+  }
+
+  // Until a real timestamp exists the library reports the 1970 epoch (05:30 IST and
+  // counting), which would march straight through every configured alarm time.
+  if (!timeSynced) return;
+
+  int currentMinute = timeClient.getMinutes();
+  int currentHour = timeClient.getHours();
+  int currentDay = timeClient.getDay();
+
+  if (currentMinute == lastCheckedMinute) return;
+  lastCheckedMinute = currentMinute;
+
+  int nowMin = currentHour * 60 + currentMinute;
+
+  for (int i = 0; i < 10; i++) {
+    if (!alarms[i].enabled) continue;
+
+    int slot = alarms[i].hour * 60 + alarms[i].minute;
+    int late = nowMin - slot;
+
+    // Accept the scheduled minute and one minute late: a busy loop or a slow NTP
+    // round-trip used to make a schedule silently miss its window entirely.
+    if (late < 0 || late > 1) continue;
+
+    // Per-slot record of the instant already serviced, so the widened window cannot
+    // fire the same schedule twice.
+    if (alarmFiredDay[i] == currentDay && alarmFiredMin[i] == slot) continue;
+
+    if (!alarms[i].oneTime && (alarms[i].days & (1 << currentDay)) == 0) continue;
+
+    alarmFiredDay[i] = currentDay;
+    alarmFiredMin[i] = slot;
+
+    if (alarms[i].oneTime) {
+      alarms[i].enabled = false;
+      saveAlarms();
+    }
+
+    char msg[26];
+    snprintf(msg, sizeof(msg), "Slot %d, %d action%s", i + 1, alarms[i].count,
+             alarms[i].count == 1 ? "" : "s");
+    addLog("SCHD", msg);
+    for (int k = 0; k < alarms[i].count; k++) enqueueAction(alarms[i].actions[k]);
+  }
+}
+
+void setup() {
+  Serial.begin(115200);
+  Serial2.begin(9600);
+  EEPROM.begin(512);
+  for (int i = 0; i < 10; i++) { alarmFiredDay[i] = -1; alarmFiredMin[i] = -1; }
+  loadAlarms();
+
+  // A silent watchdog/exception reboot looks exactly like "the relays went weird on
+  // their own", so make resets countable and visible instead of invisible.
+  resetReason = ESP.getResetReason();
+  bootCount = EEPROM.read(EEPROM_ADDR_BOOTS) | ((uint16_t)EEPROM.read(EEPROM_ADDR_BOOTS + 1) << 8);
+  if (bootCount == 0xFFFF) bootCount = 0;
+  bootCount++;
+  EEPROM.write(EEPROM_ADDR_BOOTS, (byte)(bootCount & 0xFF));
+  EEPROM.write(EEPROM_ADDR_BOOTS + 1, (byte)(bootCount >> 8));
+  EEPROM.commit();
+
+  delay(3000);
+  WiFi.config(local_IP, gateway, subnet, dns);
+  WiFi.begin(ssid, password);
+  
+  // Discard anything the VC-02 emitted while we were booting, so the frame parser
+  // starts on a known boundary instead of mid-packet.
+  while (Serial2.available()) Serial2.read();
+  vcHeaderSeen = false;
+
+  irrecv.enableIRIn();
+  timeClient.begin();
+
+  // send_P streams straight out of flash. server.send() with a PROGMEM pointer copied
+  // the whole ~11KB page into a heap String on every request, which is real
+  // fragmentation pressure on a device with this little free heap.
+  server.on("/", HTTP_GET, []() {
+    if (!guard()) return;
+    server.send_P(200, PSTR("text/html"), webpageUI);
+  });
+  server.on("/toggleRelay", HTTP_GET, handleRelayToggle);
+  server.on("/changeSpeed", HTTP_GET, handleFanSpeed);
+  server.on("/dim", HTTP_GET, handleDim);
+  server.on("/ACcontrol", HTTP_GET, handleACcontrol);
+  server.on("/wakeSystem", HTTP_GET, handleWakeSystem);
+  server.on("/api/getAlarms", HTTP_GET, handleGetAlarms);
+  server.on("/api/saveAlarm", HTTP_GET, handleSaveAlarm);
+  server.on("/api/clearAlarms", HTTP_GET, handleClearAlarms);
+  server.on("/api/clearAlarm", HTTP_GET, handleClearAlarm);
+  server.on("/api/status", HTTP_GET, handleStatus);
+  server.on("/api/setStagger", HTTP_GET, handleSetStagger);
+
+  // This server serves ONE connection at a time. With keep-alive on, a browser
+  // holds the page's socket open (it advertised timeout=2000) and any second
+  // parallel fetch has nowhere to land, so the UI hangs on "connecting...".
+  // Closing each response frees the socket immediately.
+  server.keepAlive(false);
+  server.begin();
+
+  setupOTA();
+  // ArduinoOTA.begin() already started mDNS; advertise the web UI on it too so the
+  // device is discoverable by name instead of a memorised IP.
+  MDNS.addService("http", "tcp", 80);
+
+  char msg[26];
+  snprintf(msg, sizeof(msg), "Boot #%u", bootCount);
+  addLog("SYS", msg);
+  strncpy(msg, resetReason.c_str(), sizeof(msg) - 1);
+  msg[sizeof(msg) - 1] = 0;
+  addLog("SYS", msg);
+}
+
+void loop() {
+  // Clear the local tracking flag if 7 seconds pass without an active voice command
+  if (voiceListening && (millis() - voiceListeningStart >= 7000)) {
+    voiceListening = false;
+  }
+
+  if (WiFi.status() != WL_CONNECTED) {
+    if (wasConnected) addLog("SYS", "WiFi lost");
+    wasConnected = false;
+    unsigned long now = millis();
+    if (now - lastWiFiCheck > wifiCheckInterval) {
+      Serial2.println("{\"connection\":1}");
+      WiFi.begin(ssid, password);
+      lastWiFiCheck = now;
+    }
+  } else {
+    if (!wasConnected) {
+      Serial2.println("{\"connection\":2}");
+      wasConnected = true;
+      addLog("SYS", "WiFi connected");
+    }
+    server.handleClient();
+    ArduinoOTA.handle();
+    checkAlarms(); 
+  }
+
+  processActionQueue();
+  handleVC();
+  handleIRcodes();
+  if (Serial.available() > 0) {
+    String msg = Serial.readStringUntil('\n');
+    msg.trim();
+    if (msg == "WAKE_PC") {
+      sendWakeOnLan(targetMac);
+    }
+  }
+}
+
+void handleGetAlarms() {
+  if (!guard()) return;
+  static char responseBuf[1024];  // static, not stack: keeps 1KB off a shallow stack
+  int offset = 0;
+  offset += snprintf(responseBuf + offset, sizeof(responseBuf) - offset, "[");
+  for (int i = 0; i < 10; i++) {
+    offset += snprintf(responseBuf + offset, sizeof(responseBuf) - offset,
+      "{\"id\":%d,\"en\":%d,\"h\":%d,\"m\":%d,\"d\":%d,\"ot\":%d,\"a\":[",
+      i, alarms[i].enabled ? 1 : 0, alarms[i].hour, alarms[i].minute,
+      alarms[i].days, alarms[i].oneTime ? 1 : 0);
+    for (int k = 0; k < alarms[i].count; k++) {
+      offset += snprintf(responseBuf + offset, sizeof(responseBuf) - offset,
+                         "%s%d", k ? "," : "", alarms[i].actions[k]);
+    }
+    offset += snprintf(responseBuf + offset, sizeof(responseBuf) - offset,
+                       "]}%s", (i < 9) ? "," : "");
+  }
+  snprintf(responseBuf + offset, sizeof(responseBuf) - offset, "]");
+  server.send(200, "application/json", responseBuf);
+}
+
+void handleSaveAlarm() {
+  if (!guard()) return;
+  if (server.hasArg("id")) {
+    int id = server.arg("id").toInt();
+    if (id >= 0 && id < 10) {
+      if (server.hasArg("en")) alarms[id].enabled = (server.arg("en").toInt() == 1);
+      if (server.hasArg("h")) alarms[id].hour = constrain(server.arg("h").toInt(), 0, 23);
+      if (server.hasArg("m")) alarms[id].minute = constrain(server.arg("m").toInt(), 0, 59);
+      if (server.hasArg("d")) alarms[id].days = server.arg("d").toInt() & 0x7F;
+      if (server.hasArg("ot")) alarms[id].oneTime = (server.arg("ot").toInt() == 1);
+
+      // "a" is a comma-separated action chain, e.g. a=1,12,0. A bare single value
+      // still parses correctly, so older clients keep working.
+      if (server.hasArg("a")) {
+        String list = server.arg("a");
+        uint8_t n = 0;
+        int from = 0;
+        while (from <= (int)list.length() && n < MAX_ACTIONS) {
+          int comma = list.indexOf(',', from);
+          String piece = (comma < 0) ? list.substring(from) : list.substring(from, comma);
+          piece.trim();
+          if (piece.length() > 0) {
+            alarms[id].actions[n++] = constrain(piece.toInt(), 0, MAX_ACTION);
+          }
+          if (comma < 0) break;
+          from = comma + 1;
+        }
+        if (n == 0) { alarms[id].actions[0] = 0; n = 1; }
+        alarms[id].count = n;
+        for (int k = n; k < MAX_ACTIONS; k++) alarms[id].actions[k] = 0;
+      }
+
+      // Editing a slot clears its fire record, so a rescheduled alarm can still run
+      // today even if the old time had already been serviced.
+      alarmFiredDay[id] = -1;
+      alarmFiredMin[id] = -1;
+
+      saveAlarms();
+      char msg[26];
+      snprintf(msg, sizeof(msg), "Slot %d saved", id + 1);
+      addLog("WEB", msg);
+      server.send(200, "text/plain", "OK");
+      return;
+    }
+  }
+  server.send(400, "text/plain", "Bad Request");
+}
+
+void handleClearAlarm() {
+  if (!guard()) return;
+  int id = server.arg("id").toInt();
+  if (!server.hasArg("id") || id < 0 || id > 9) {
+    server.send(400, "text/plain", "Bad id");
+    return;
+  }
+  clearAlarm(id);
+  saveAlarms();
+  char msg[26];
+  snprintf(msg, sizeof(msg), "Slot %d deleted", id + 1);
+  addLog("WEB", msg);
+  server.send(200, "text/plain", "OK");
+}
+
+void handleSetStagger() {
+  if (!guard()) return;
+  if (!server.hasArg("ds")) { server.send(400, "text/plain", "Missing ds"); return; }
+  staggerDs = constrain(server.arg("ds").toInt(), 1, 50);
+  saveAlarms();
+  char msg[26];
+  snprintf(msg, sizeof(msg), "Stagger %d.%ds", staggerDs / 10, staggerDs % 10);
+  addLog("WEB", msg);
+  server.send(200, "text/plain", "OK");
+}
+
+void handleStatus() {
+  if (!guard()) return;
+  static char buf[1200];
+  int o = 0;
+
+  char clock[6];
+  if (timeSynced) snprintf(clock, sizeof(clock), "%02d:%02d", timeClient.getHours(), timeClient.getMinutes());
+  else strncpy(clock, "--:--", sizeof(clock));
+  clock[sizeof(clock) - 1] = 0;
+
+  o += snprintf(buf + o, sizeof(buf) - o,
+    "{\"t\":\"%s\",\"sync\":%d,\"min\":%d,\"dow\":%d,\"up\":%lu,\"heap\":%u,\"rssi\":%d,"
+    "\"ip\":\"%s\",\"stag\":%d,\"boots\":%u,\"rst\":\"%s\",\"q\":%d,\"log\":[",
+    clock, timeSynced ? 1 : 0,
+    timeSynced ? (timeClient.getHours() * 60 + timeClient.getMinutes()) : -1,
+    timeSynced ? timeClient.getDay() : -1,
+    millis() / 1000UL, ESP.getFreeHeap(), WiFi.RSSI(),
+    WiFi.localIP().toString().c_str(), staggerDs, bootCount,
+    resetReason.c_str(), qCount);
+
+  // Newest first, so the capped view always shows the most recent activity.
+  for (int i = 0; i < logCount && o < (int)sizeof(buf) - 80; i++) {
+    int idx = (logNext - 1 - i + LOG_SIZE * 2) % LOG_SIZE;
+    o += snprintf(buf + o, sizeof(buf) - o, "%s{\"t\":\"%s\",\"s\":\"%s\",\"m\":\"%s\"}",
+                  i ? "," : "", eventLog[idx].t, eventLog[idx].s, eventLog[idx].m);
+  }
+  snprintf(buf + o, sizeof(buf) - o, "]}");
+
+  server.send(200, "application/json", buf);
+}
+
+// Byte-oriented framing. The previous version read two bytes at a time and dropped
+// the pair on a header mismatch, so a single noise byte on the line shifted the
+// stream permanently out of phase - after which arbitrary bytes could land in the
+// command position and execute real relay commands. Now anything that is not a
+// header is skipped one byte at a time until the stream realigns.
+void handleVC() {
+  if (vcHeaderSeen && (millis() - vcHeaderTime > vcFrameTimeout)) {
+    vcHeaderSeen = false; // Orphaned header: drop it instead of pairing it with a later byte
+  }
+
+  while (Serial2.available() > 0) {
+    byte b = Serial2.read();
+
+    if (!vcHeaderSeen) {
+      if (b == VC_HEADER) {
+        vcHeaderSeen = true;
+        vcHeaderTime = millis();
+      }
+      continue; // Resync: discard exactly one junk byte and re-test the next
+    }
+
+    vcHeaderSeen = false;
+    handleVCCommand(b);
+  }
+}
+
+void handleVCCommand(byte firstByte) {
+  char msg[26];
+  snprintf(msg, sizeof(msg), "Cmd 0x%02X", firstByte);
+  addLog("VC", msg);
+
+  // OPTIMIZATION: If currently listening, any valid command registers as a active
+  // activity hook, resetting the countdown clock and expanding the window.
+  if (voiceListening) {
+    voiceListeningStart = millis();
+    Serial2.println("{\"fairyState\":2}");
+  }
+
+  switch (firstByte) {
+        case 0xB0: Serial2.println("{\"OFF\":0}"); break;
+        case 0xB1: Serial2.println("{\"ON\":0}"); break;
+        case 0xB2: Serial2.println("{\"OFF\":1}"); break;
+        case 0xB3: Serial2.println("{\"ON\":1}"); break;
+        case 0xE0: Serial2.println("{\"OFF\":2}"); break;
+        case 0xE1: Serial2.println("{\"ON\":2}"); break;
+        case 0xF0: Serial2.println("{\"fanSpeed\":0}"); break;
+        case 0xF1: Serial2.println("{\"fanSpeed\":1}"); break;
+        case 0xF2: Serial2.println("{\"fanSpeed\":2}"); break;
+        case 0xF3: Serial2.println("{\"fanSpeed\":3}"); break;
+        case 0xF4: Serial2.println("{\"fanSpeed\":4}"); break;
+        case 0xDA: Serial2.println("{\"dim\":0}"); break;
+        case 0xDB: Serial2.println("{\"dim\":1}"); break;
+        case 0xDC: Serial2.println("{\"dim\":2}"); break;
+        
+        case 0xD0: // Primary Voice wake-word signal packet detected
+          Serial2.println("{\"fairyState\":2}"); 
+          voiceListening = true;
+          voiceListeningStart = millis();
+          break;
+          
+        case 0xDD: sendWakeOnLan(targetMac); break;
+        case 0xA0: Serial2.println("{\"ACcontrol\":0}"); break;
+        case 0xA1: Serial2.println("{\"ACcontrol\":1}"); break;
+        case 0xA2: Serial2.println("{\"ACcontrol\":2}"); break;
+        case 0xA3: Serial2.println("{\"ACcontrol\":3}"); break;
+        case 0xA4: Serial2.println("{\"ACcontrol\":4}"); break;
+        case 0xA5: Serial2.println("{\"ACcontrol\":5}"); break;
+        case 0xA6: Serial2.println("{\"ACcontrol\":6}"); break;
+        case 0xA7: Serial2.println("{\"ACcontrol\":7}"); break;
+        case 0xA8: Serial2.println("{\"ACcontrol\":8}"); break;
+        case 0xA9: Serial2.println("{\"ACcontrol\":9}"); break;
+        case 0xAA: Serial2.println("{\"ACcontrol\":10}"); break;
+        case 0xAB: Serial2.println("{\"ACcontrol\":11}"); break;
+
+        default:
+          addLog("VC", "^ unmapped, ignored");
+          break;
+  }
+}
+
+void handleIRcodes() {
+  if (irrecv.decode(&results)) {
+    uint32_t decCode = (uint32_t)results.value;
+    unsigned long now = millis();
+
+    if (decCode == lastCode && (now - lastIRTime) < irDebounce) { irrecv.resume(); return; }
+    if (results.repeat) { irrecv.resume(); return; }
+
+    lastCode = decCode;
+    lastIRTime = now;
+
+    // A hash-decoded (UNKNOWN) frame is what electrical/optical noise produces, and
+    // its value is a hash of the raw timings rather than a real remote payload. Those
+    // must never be allowed to reach the relay/fan/dim commands. AC index tracking
+    // below still accepts them, since the AC codes are not always cleanly decoded.
+    bool trustedProtocol = (results.decode_type != UNKNOWN);
+
+    bool consumed = false;
+
+    if (trustedProtocol) {
+      consumed = true;
+      switch (decCode) {
+        case 0x1FE807F: Serial2.println("{\"toToggle\":1}"); break;
+        case 0x1FE40BF: Serial2.println("{\"toToggle\":2}"); break;
+        case 0x1FE7887: Serial2.println("{\"toToggle\":3}"); break;
+        case 0x1FEE01F: Serial2.println("{\"fanSpeed\":0}"); break;
+        case 0x1FE50AF: Serial2.println("{\"fanSpeed\":1}"); break;
+        case 0x1FED827: Serial2.println("{\"fanSpeed\":2}"); break;
+        case 0x1FEF807: Serial2.println("{\"fanSpeed\":3}"); break;
+        case 0x1FE30CF: Serial2.println("{\"fanSpeed\":4}"); break;
+        case 0x1FE48B7: Serial2.println("{\"dim\":0}"); break;
+        default: consumed = false; break;
+      }
+      if (consumed) {
+        char msg[26];
+        snprintf(msg, sizeof(msg), "Code %06X", (unsigned int)(decCode & 0xFFFFFF));
+        addLog("IR", msg);
+      }
+    } else {
+      addLog("IR", "Noise rejected");
+    }
+
+    if (!consumed) {
+      int button = findButtonByCode(decCode);
+      if (button != -1) Serial2.println("{\"ACremote\":" + String(button) + "}");
+    }
+
+    irrecv.resume();
+  }
+}
+
+int findButtonByCode(uint32_t code) {
+  for (int btn = 0; btn < NUM_BUTTONS; btn++) {
+    for (int idx = 0; idx < CODES_PER_BUTTON; idx++) {
+      if (irCodes[btn][idx] == code) return btn;
+    }
+  }
+  return -1;
+}
+
+void setupOTA() {
+  ArduinoOTA.setHostname("ESP8266-OTA");
+  ArduinoOTA.setPassword("admin");
+  ArduinoOTA.begin();
+}
+
+// All four forwarders used to interpolate the raw query string straight into the JSON
+// sent downstream. A missing or non-numeric arg produced malformed JSON, and an
+// out-of-range number produced an out-of-bounds array index on the Arduino.
+void handleRelayToggle() {
+  if (!guard()) return;
+  int relay = server.arg("relay").toInt();
+  if (relay < 1 || relay > 3) { server.send(400, "text/plain", "Bad relay"); return; }
+  Serial2.println("{\"toToggle\":" + String(relay) + "}");
+  const char* names[] = { "Main light", "Night light", "Fan power" };
+  char msg[26];
+  snprintf(msg, sizeof(msg), "%s toggled", names[relay - 1]);
+  addLog("WEB", msg);
+  server.send(200, "text/plain", "OK");
+}
+
+void handleFanSpeed() {
+  if (!guard()) return;
+  int speed = server.arg("speed").toInt();
+  if (speed < 0 || speed > 4) { server.send(400, "text/plain", "Bad speed"); return; }
+  Serial2.println("{\"fanSpeed\":" + String(speed) + "}");
+  char msg[26];
+  snprintf(msg, sizeof(msg), "Fan speed %d", speed);
+  addLog("WEB", msg);
+  server.send(200, "text/plain", "OK");
+}
+
+void handleDim() {
+  if (!guard()) return;
+  int mode = server.arg("mode").toInt();
+  if (mode < 0 || mode > 2) { server.send(400, "text/plain", "Bad mode"); return; }
+  Serial2.println("{\"dim\":" + String(mode) + "}");
+  const char* names[] = { "Dim everything", "Dim lights", "Undim" };
+  addLog("WEB", names[mode]);
+  server.send(200, "text/plain", "OK");
+}
+
+void handleACcontrol() {
+  if (!guard()) return;
+  int button = server.arg("button").toInt();
+  if (button < 0 || button > 11) { server.send(400, "text/plain", "Bad button"); return; }
+  Serial2.println("{\"ACcontrol\":" + String(button) + "}");
+  char msg[26];
+  snprintf(msg, sizeof(msg), "AC button %d", button);
+  addLog("WEB", msg);
+  server.send(200, "text/plain", "OK");
+}
+
+void handleClearAlarms() {
+  if (!guard()) return;
+  clearAllAlarms();
+  saveAlarms();
+  addLog("WEB", "All slots cleared");
+  server.send(200, "text/plain", "OK");
+}
+
+void handleWakeSystem() {
+  if (!guard()) return;
+  sendWakeOnLan(targetMac);
+  addLog("WEB", "Wake-on-LAN sent");
+  server.send(200, "text/plain", "OK");
+}

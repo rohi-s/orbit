@@ -1,0 +1,45 @@
+[Unit]
+Description=Orbit daemon — phone/laptop integration
+Documentation=file:%h/Documents/Arduino/HomeAutoMay-20260603T132205Z-3-001/HomeAutoMay/docs/PROJECT_PLAN.md
+# Needs the session bus and a graphical session: the capability probe talks to
+# Mutter's private ScreenCast/RemoteDesktop interfaces, and the Shell extension
+# connects back to us.
+After=graphical-session.target dbus.socket
+PartOf=graphical-session.target
+
+[Service]
+# DELIBERATELY NOT Type=dbus / not D-Bus activated.
+#
+# Phase 0 lesson (PHASE0_RESULTS §6.2): GSConnect is a D-Bus-activated user
+# service, and that made "is it actually off?" a genuinely hard question — it
+# restarts the instant anything touches its bus name, so disabling the Shell
+# extension did not free UDP 1716. We will be toggled on and off constantly
+# during wire-compatibility testing against KDE Connect, so an explicitly
+# started service that stays stopped when stopped is worth more than lazy
+# activation.
+Type=simple
+ExecStart=%h/.local/bin/orbitd
+Restart=on-failure
+RestartSec=2s
+
+# Foundation 3 (§4.2): systemd 259 gives per-unit resource accounting for free.
+# The performance matrix reads these rather than scraping /proc, so enable them
+# from day one — retrofitting instrumentation across 40 plugins is not realistic.
+CPUAccounting=yes
+MemoryAccounting=yes
+IOAccounting=yes
+TasksAccounting=yes
+
+# Modest hardening. Not a sandbox: we need the session bus, the network, and
+# /dev/video9 for the virtual camera, so most of the aggressive options are
+# unavailable. Kept to things that cost nothing.
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+MemoryDenyWriteExecute=no
+
+Environment=ORBIT_LOG=info
+
+[Install]
+WantedBy=graphical-session.target

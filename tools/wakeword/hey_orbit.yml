@@ -1,0 +1,29 @@
+augmentation_batch_size: 16
+augmentation_rounds: 2
+background_paths:
+- /home/rohi-s/orbit-references/wakeword-training/background_16k
+background_paths_duplication_rate:
+- 1
+batch_n_per_class:
+  ACAV100M_sample: 1024
+  adversarial_negative: 50
+  positive: 50
+custom_negative_phrases: []
+false_positive_validation_data_path: /home/rohi-s/orbit-references/wakeword-training/validation_set_features.npy
+feature_data_files:
+  ACAV100M_sample: /home/rohi-s/orbit-references/wakeword-training/negatives_ACAV100M_2000hrs.npy
+layer_size: 128
+max_negative_weight: 2200
+model_name: hey_orbit
+model_type: dnn
+n_samples: 60000
+n_samples_val: 1500
+output_dir: /home/rohi-s/orbit-references/wakeword-training/models
+piper_sample_generator_path: /home/rohi-s/orbit-references/wakeword-training/piper-sample-generator
+rir_paths:
+- /home/rohi-s/orbit-references/wakeword-training/mit_rirs
+steps: 100000
+target_false_positives_per_hour: 0.6
+target_phrase:
+- hey orbit
+tts_batch_size: 1

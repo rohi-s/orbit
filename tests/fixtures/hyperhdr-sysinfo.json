@@ -1,0 +1,27 @@
+{
+ "hyperhdr": {
+  "build": "(HEAD detached at v22.0.0.0beta2) (Awawa-c1aaa4a/a6fa8a2-1778238667)",
+  "gitremote": "https://github.com/awawa-dev/HyperHDR",
+  "id": "909bb120-0bef-53ef-98a1-9f028e43c8ca",
+  "readOnlyMode": false,
+  "time": "May  8 2026 13:09:06",
+  "version": "22.0.0beta2"
+ },
+ "system": {
+  "architecture": "x86_64",
+  "cpuHardware": "",
+  "cpuModelName": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+  "cpuModelType": "142",
+  "cpuRevision": "",
+  "domainName": "",
+  "hostName": "rohi-s",
+  "kernelType": "linux",
+  "kernelVersion": "7.1.7-200.fc44.x86_64",
+  "openssl": "OpenSSL 3.5.5 27 Jan 2026",
+  "prettyName": "Fedora Linux 44 (Workstation Edition)",
+  "productType": "fedora",
+  "productVersion": "44",
+  "qtVersion": "6.8.3",
+  "wordSize": "64"
+ }
+}

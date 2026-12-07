@@ -1,0 +1,20 @@
+[Unit]
+Description=orbit-listen — resident Whisper, fed by the ESP32-C3 microphone
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=rohi-s-server
+WorkingDirectory=/opt/orbit-voice
+ExecStart=/opt/orbit-voice/venv/bin/python /opt/orbit-voice/listen.py
+Restart=always
+RestartSec=10
+# The model is ~600 MB resident and the box has 7.2 GB free; this is a ceiling against a leak,
+# not a budget.
+MemoryMax=2G
+# Nice-d so a transcription cannot starve anything that matters, and the CPU is idle anyway.
+Nice=5
+
+[Install]
+WantedBy=multi-user.target

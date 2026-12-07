@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbit — Phase Roadmap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#0B0D1A;
+  --shell:#141830;
+  --shell-2:#1B2040;
+  --hairline:#2A3057;
+  --ink:#E9E9F5;
+  --ink-dim:#9096BC;
+  --ink-faint:#636A94;
+  --periwinkle:#8B8FF5;
+  --mint:#5BD6BC;
+  --amber:#FFC46B;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--void);
+  color:var(--ink);
+  font-family:'IBM Plex Mono',ui-monospace,monospace;
+  line-height:1.5;
+  padding:48px 24px 80px;
+  background-image:
+    radial-gradient(ellipse 900px 500px at 15% -5%, rgba(139,143,245,.13), transparent 70%),
+    radial-gradient(ellipse 700px 400px at 95% 8%, rgba(91,214,188,.07), transparent 70%);
+  background-repeat:no-repeat;
+}
+.wrap{max-width:940px;margin:0 auto}
+
+/* ---------- masthead ---------- */
+.mast{margin-bottom:52px}
+.eyebrow{
+  font-size:11px;letter-spacing:.24em;text-transform:uppercase;
+  color:var(--periwinkle);margin-bottom:18px;font-weight:500;
+}
+.title{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:clamp(44px,9vw,76px);font-weight:700;
+  letter-spacing:-.035em;line-height:.92;margin-bottom:16px;
+}
+.title em{font-style:normal;color:var(--periwinkle)}
+.blurb{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:16px;color:var(--ink-dim);max-width:56ch;line-height:1.6;
+}
+
+.readout{
+  display:flex;flex-wrap:wrap;gap:0;margin-top:32px;
+  border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline);
+}
+.readout div{
+  padding:14px 26px 14px 0;margin-right:26px;
+  border-right:1px solid var(--hairline);
+}
+.readout div:last-child{border-right:0;margin-right:0}
+.readout .k{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint)}
+.readout .v{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:500;margin-top:3px}
+.readout .v span{font-size:12px;color:var(--ink-faint);font-weight:400}
+
+/* ---------- trajectory ---------- */
+.track{position:relative;padding-left:56px}
+.track::before{
+  content:'';position:absolute;left:15px;top:14px;bottom:36px;width:1px;
+  /* Reads top to bottom as the phases do: P0-P1 complete, P2-P3 partial, P4-P5 complete, P6 partial.
+     Kept in step with the cards deliberately — a spine that disagrees with the nodes beside it is
+     worse than no spine. */
+  background:linear-gradient(180deg,
+    var(--mint) 0%,   var(--mint) 29%,     /* P0, P1 complete */
+    var(--amber) 29%, var(--amber) 71%,    /* P2, P3, P4 partial */
+    var(--mint) 71%,  var(--mint) 86%,     /* P5 checkpoint met */
+    var(--amber) 86%, var(--amber) 100%);  /* P6 partial */
+}
+
+.phase{position:relative;margin-bottom:14px}
+
+/* orbital node */
+.node{position:absolute;left:-56px;top:24px;width:32px;height:32px}
+.node i{
+  position:absolute;inset:11px;border-radius:50%;
+  background:var(--hairline);display:block;
+}
+.node b{
+  position:absolute;inset:0;border-radius:50%;
+  border:1px solid var(--hairline);display:block;
+}
+.done .node i{background:var(--mint)}
+.done .node b{border-color:rgba(91,214,188,.5)}
+.partial .node i{background:var(--amber)}
+.partial .node b{border-color:rgba(255,196,107,.55)}
+.next .node i{background:var(--periwinkle)}
+.next .node b{border-color:var(--periwinkle);animation:ring 3.4s ease-out infinite}
+@keyframes ring{
+  0%{transform:scale(1);opacity:1}
+  70%{transform:scale(1.85);opacity:0}
+  100%{transform:scale(1.85);opacity:0}
+}
+
+/* card */
+.card{
+  background:var(--shell);
+  border:1px solid var(--hairline);
+  border-radius:3px;
+  padding:22px 26px 24px;
+  position:relative;overflow:hidden;
+  transition:border-color .25s ease,background .25s ease;
+}
+.card::after{
+  content:'';position:absolute;right:-120px;top:-120px;
+  width:280px;height:280px;border-radius:50%;
+  border:1px solid rgba(139,143,245,.09);pointer-events:none;
+}
+.phase:hover .card,.phase:focus-within .card{border-color:#3B4278;background:var(--shell-2)}
+.done .card{background:rgba(20,24,48,.5)}
+
+.head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.desig{
+  font-size:11px;font-weight:600;letter-spacing:.12em;
+  color:var(--ink-faint);padding-top:3px;
+}
+.done .desig{color:var(--mint)}
+.partial .desig{color:var(--amber)}
+.next .desig{color:var(--periwinkle)}
+.name{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:24px;font-weight:500;letter-spacing:-.02em;flex:1;min-width:180px;
+}
+.chip{
+  font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;
+  padding:4px 9px;border-radius:2px;white-space:nowrap;
+  border:1px solid var(--hairline);color:var(--ink-faint);
+}
+.done .chip{border-color:rgba(91,214,188,.4);color:var(--mint);background:rgba(91,214,188,.07)}
+.partial .chip{border-color:rgba(255,196,107,.45);color:var(--amber);background:rgba(255,196,107,.08)}
+.next .chip{border-color:rgba(139,143,245,.45);color:var(--periwinkle);background:rgba(139,143,245,.08)}
+
+.payload{list-style:none;display:grid;gap:7px;margin-bottom:16px}
+.payload li{
+  font-size:13.5px;color:var(--ink-dim);padding-left:16px;position:relative;line-height:1.45;
+}
+.payload li::before{
+  content:'';position:absolute;left:0;top:8px;width:5px;height:5px;
+  border-radius:50%;background:var(--hairline);
+}
+.done .payload li::before{background:rgba(91,214,188,.5)}
+.partial .payload li::before{background:rgba(255,196,107,.55)}
+.next .payload li::before{background:rgba(139,143,245,.6)}
+
+/* per-item state, so a half-finished phase says which half */
+.payload li i{
+  font-style:normal;font-size:9px;letter-spacing:.13em;text-transform:uppercase;
+  font-weight:600;padding:2px 6px;border-radius:2px;margin-right:9px;
+  display:inline-block;vertical-align:1.5px;
+}
+.s-ok{color:var(--mint);background:rgba(91,214,188,.09);border:1px solid rgba(91,214,188,.28)}
+.s-part{color:var(--amber);background:rgba(255,196,107,.09);border:1px solid rgba(255,196,107,.28)}
+.s-todo{color:var(--ink-faint);background:rgba(99,106,148,.08);border:1px solid var(--hairline)}
+.evid{
+  border-top:1px solid var(--hairline);margin-top:13px;padding-top:12px;
+  font-size:12px;color:var(--ink-faint);display:flex;gap:9px;align-items:flex-start;
+}
+.evid span{
+  color:var(--mint);letter-spacing:.14em;text-transform:uppercase;
+  font-size:9.5px;font-weight:600;white-space:nowrap;padding-top:3px;
+}
+.evid p{color:var(--ink-dim);line-height:1.5}
+
+.check{
+  border-top:1px solid var(--hairline);padding-top:13px;
+  font-size:12.5px;color:var(--ink-faint);display:flex;gap:9px;align-items:flex-start;
+}
+.check span{
+  color:var(--amber);letter-spacing:.14em;text-transform:uppercase;
+  font-size:9.5px;font-weight:600;white-space:nowrap;padding-top:3px;
+}
+.check p{color:var(--ink-dim);line-height:1.5}
+
+/* parallel workstream */
+.branch{
+  margin-top:10px;margin-left:0;padding:16px 22px;
+  border:1px dashed var(--hairline);border-radius:3px;
+  background:rgba(255,196,107,.035);
+}
+.branch h4{
+  font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:500;
+  color:var(--amber);margin-bottom:7px;letter-spacing:-.01em;
+}
+.branch p{font-size:12.5px;color:var(--ink-dim);line-height:1.55}
+
+/* footer */
+.foot{
+  margin-top:40px;padding-top:22px;border-top:1px solid var(--hairline);
+  font-size:12px;color:var(--ink-faint);line-height:1.65;max-width:70ch;
+}
+.foot strong{color:var(--ink-dim);font-weight:500}
+
+a:focus-visible,.phase:focus-visible{outline:2px solid var(--periwinkle);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+@media (max-width:620px){
+  body{padding:32px 16px 60px}
+  .track{padding-left:38px}
+  .track::before{left:9px}
+  .node{left:-38px;width:20px;height:20px;top:22px}
+  .node i{inset:6px}
+  .card{padding:18px 18px 20px}
+  .name{font-size:20px}
+  .readout div{padding-right:18px;margin-right:18px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="mast">
+    <div class="eyebrow">Build Roadmap · v6 · 19 Aug 2026</div>
+    <h1 class="title">Orbit<em>.</em></h1>
+    <p class="blurb">A phone-to-laptop system that grows into the room. Seven phases, each ending at something usable every day — the test of whether the foundation underneath it is real.</p>
+
+    <div class="readout">
+      <div><div class="k">Phases</div><div class="v">7</div></div>
+      <div><div class="k">Complete</div><div class="v">3 <span>+ 4 partial</span></div></div>
+      <div><div class="k">Plugins live</div><div class="v">17 <span>7 added today</span></div></div>
+      <div><div class="k">Bulk transport</div><div class="v">0.77<span>ms rtt</span></div></div>
+      <div><div class="k">Unit tests</div><div class="v">101 <span>all passing</span></div></div>
+    </div>
+  </header>
+
+  <main class="track">
+
+    <article class="phase done" tabindex="0">
+      <div class="node"><b></b><i></i></div>
+      <div class="card">
+        <div class="head">
+          <div class="desig">P0</div>
+          <h2 class="name">De-risk &amp; Unblock</h2>
+          <div class="chip">Complete</div>
+        </div>
+        <ul class="payload">
+          <li><i class="s-ok">done</i>Secure Boot resolved — v4l2loopback loads and passes a real capture test</li>
+          <li><i class="s-ok">done</i>USB tethering measured: 158 Mbps down, 248 Mbps up, 0.77 ms, zero loss</li>
+          <li><i class="s-ok">done</i>Mutter <code>RecordVirtual</code> proven end to end, including 720×1600</li>
+          <li><i class="s-ok">done</i>Toolchain installed; Android app and Rust daemon skeleton both build</li>
+          <li><i class="s-ok">done</i>Tools shipped: GSConnect toggle, clean-profile harness, HyperHDR client</li>
+        </ul>
+        <div class="check"><span>Checkpoint</span><p>Both headline blockers closed. No product code written.</p></div>
+      </div>
+    </article>
+
+    <article class="phase done" tabindex="0">
+      <div class="node"><b></b><i></i></div>
+      <div class="card">
+        <div class="head">
+          <div class="desig">P1</div>
+          <h2 class="name">Spine</h2>
+          <div class="chip">Complete</div>
+        </div>
+        <ul class="payload">
+          <li><i class="s-ok">done</i>Protocol core — UDP announce, connect-back, mutual TLS with inverted roles, packet routing</li>
+          <li><i class="s-ok">done</i>Capability manifest: the identity packet carries the whole structured probe, not capability strings</li>
+          <li><i class="s-ok">done</i>Link-quality probing that judges video and input on separate axes, with reasons</li>
+          <li><i class="s-ok">done</i>Plugin framework where <code>cost()</code> is a required trait method — §4.4 enforced by the type system</li>
+          <li><i class="s-ok">done</i>D-Bus surface, systemd user unit, <code>orbitctl</code>; ping and battery plugins</li>
+        </ul>
+        <div class="check"><span>Checkpoint revised</span><p>The original checkpoint was &ldquo;pairs with the official KDE Connect app&rdquo;. That was dropped deliberately (§1.3 reversed): compatibility would have forced the flat capability-string model the manifest exists to replace, and Orbit is the replacement rather than a peer. Real checkpoint met — phone and laptop pair over mutual TLS on port 5290, battery reads in the top bar, and the performance matrix reports measured numbers.</p></div>
+        <div class="evid"><span>Verified</span><p><code>orbitctl selftest</code> passes; an independent second implementation (<code>tools/orbit-test-peer.py</code>) completes the handshake, which is what caught the asymmetric-identity bug a loopback test structurally cannot see.</p></div>
+      </div>
+    </article>
+
+    <article class="phase partial" tabindex="0">
+      <div class="node"><b></b><i></i></div>
+      <div class="card">
+        <div class="head">
+          <div class="desig">P2</div>
+          <h2 class="name">The Look</h2>
+          <div class="chip">Partial</div>
+        </div>
+        <ul class="payload">
+          <li><i class="s-ok">done</i>Dynamic-Island top-bar indicator that morphs rather than pops, showing live battery and link</li>
+          <li><i class="s-part">written</i>Component library — Cairo battery arc, progress pill, spring helper, icon stack</li>
+          <li><i class="s-part">written</i>Quick Settings grid, clipboard/notification/media menus, charger and call animations</li>
+          <li><i class="s-part">deferred</i>Verify against the live Shell — the logout has happened, so the blocker is gone; verification is now held back by choice</li>
+          <li><i class="s-todo">left</i>Merge the existing <code>roomcontrol</code> extension in and re-point its WLED writes through Orbit</li>
+          <li><i class="s-todo">left</i>Visual document editor — corner dragging, per-page rotate and colour, built onto the operations P6 already exposes</li>
+        </ul>
+        <div class="check"><span>Checkpoint</span><p>GSConnect disabled permanently. The indicator becomes the daily driver.</p></div>
+        <div class="evid"><span>Note</span><p>Deliberately reordered: most of the component library was moved to land <em>with</em> the Phase 3 data that feeds it. Building a transfer pill and a call ring before transfers and calls existed would have meant guessing at their data shapes and rebuilding.</p>
+        <p style="margin-top:10px">No longer blocked, but deliberately paused. The logout has since happened, so the reload problem below is behind us — what holds this phase now is a decision rather than an obstacle: <em>features first, review the interface afterwards</em>. Every surface listed above has a working headless equivalent driven from <code>orbitctl</code>, which is what makes deferring the visuals cheap instead of risky. The original blocker, kept because it cost a day and will happen again:</p>
+        <p style="margin-top:10px"> <code>disable &amp;&amp; enable</code> does <em>not</em> reload changed extension JavaScript — it re-instantiates the class from the module the Shell already imported. Measured: gnome-shell started 11:29, these files were written between 12:31 and 13:18, and a <code>log()</code> added to <code>enable()</code> never appeared through several reload cycles while the old code's poll kept running. Wayland has no in-place Shell restart, so it needs a logout. This was also the whole of the T1 mystery — the clipboard bridge was never failing to register, the edited code was never running.</p></div>
+      </div>
+    </article>
+
+    <article class="phase partial" tabindex="0">
+      <div class="node"><b></b><i></i></div>
+      <div class="card">
+        <div class="head">
+          <div class="desig">P3</div>
+          <h2 class="name">Daily Drivers</h2>
+          <div class="chip">Daemon complete</div>
+        </div>
+        <ul class="payload">
+          <li><i class="s-ok">done</i>Clipboard both directions with history, pinning, and credential/OTP filtering that suppresses storage but never sync</li>
+          <li><i class="s-ok">done</i>File transfer — 64 KiB chunks, resume by offset, sha256 verified, stalled transfers reaped</li>
+          <li><i class="s-ok">done</i>Media metadata and transport control, with the playhead extrapolated rather than polled</li>
+          <li><i class="s-ok">done</i>Notification sync, plus categorisation that demotes only and keeps an auditable trail of every decision</li>
+          <li><i class="s-ok">done</i>Phone-side cost reporting, so the performance matrix stopped being a table of nulls</li>
+          <li><i class="s-ok">done</i>Photo notifications carry buttons instead of instructions. Originals are fetched on request rather than automatically &mdash; they are megabytes over the phone&rsquo;s link &mdash; and the notification previously ended with the <code>orbitctl</code> command to type, which is a notification about a file telling you to go elsewhere to get it. It now offers <em>Save to laptop</em>, and once saved the same bubble is replaced with the filename, the folder, and <em>Open</em> / <em>Show folder</em></li>
+          <li><i class="s-ok">done</i>MPRIS players that are proxies for another device are excluded from the laptop-media list. GSConnect publishes the phone&rsquo;s own playback as an MPRIS player on the laptop, so Orbit read it as a laptop player and offered it back to the phone &mdash; a remote for the device you are holding, routed through the laptop. GSConnect and KDE Connect are now removed outright, and the filter stays as a guard (it also covers BlueZ&rsquo;s <code>mpris-proxy</code>)</li>
+          <li><i class="s-ok">done</i>Android half — listener service, media watcher, share target, cost sampler, clipboard</li>
+          <li><i class="s-ok">done</i>Clipboard <em>images</em> both directions, carried by the transfer path rather than a second one</li>
+          <li><i class="s-part">deferred</i>Shell surfaces — deployed and correct; visual review deliberately held until the feature set settles</li>
+          <li><i class="s-ok">done</i>SMS — conversations, threads and sending, verified against 50 real conversations</li>
+          <li><i class="s-ok">done</i>Sticky notes, where each note is a notification on the phone you can reply to</li>
+          <li><i class="s-ok">done</i>Send links between devices, with an http/https allow-list &mdash; both halves now: a URL shared from any phone app reaches the laptop and opens, and one sent the other way arrives as a tappable notification (a background service may not start a browser on Android&nbsp;10+, so the notification is the mechanism rather than a compromise)</li>
+          <li><i class="s-ok">done</i>An SMS that arrives while the link is down is stored on the phone and forwarded on the next connect. There is no resync path for inbound messages, so this was the difference between a delayed message and a lost one</li>
+          <li><i class="s-ok">done</i>The laptop&rsquo;s players, controlled from the phone, published as a real <code>MediaSession</code> &mdash; so it lands in the system media strip with a seek bar and lock-screen controls, and the phone&rsquo;s volume keys drive the laptop. An ordinary notification with buttons worked and was <em>unreachable</em>: Android bundled Orbit&rsquo;s notifications and hid the controls behind a group chevron</li>
+          <li><i class="s-part">superseded</i>Browser extension — replaced by MPRIS control, which covers more players by a less fragile route</li>
+        </ul>
+        <div class="check"><span>Checkpoint</span><p>Nothing GSConnect used to do is missed.</p></div>
+        <div class="evid"><span>Verified</span><p>Now verified against the real phone, not just a synthetic peer: 2 MB each way hash-exact, notifications arriving and ranked (Snapchat as <code>message</code>, Photos demoted to <code>other-low</code> but still listed), and all five phone-side plugins reporting measured bytes. File transfer moved 5,342,266 bytes on the wire for 4,000,000 bytes of file — 33.6% overhead, which is exactly the 33% base64 cost the protocol document predicted, measured rather than assumed. Earlier, against the synthetic peer: 3 MB both directions, hash-exact, with no-overwrite on collision. Six adversarial offers — path traversal, absolute paths, a 500-character name, a deliberately wrong hash, an over-run — all contained inside the destination directory with a stated reason. The playhead advanced 1:11 → 1:14 across three seconds having sent zero packets. Apportioned phone current summed to 14.01 mA of a measured 14.0 mA delta.</p>
+        <p style="margin-top:10px">Clipboard images went the same way — verified byte-for-byte rather than by eye: 9,339 bytes laptop-side and 6,634 bytes onto the real phone, both sha256-identical to the source, read back off the actual Wayland clipboard and out of <code>Download/Orbit</code> on the phone. Two asymmetries are deliberate and documented rather than pending. Images are sent <em>on request</em> where text syncs continuously, because a screenshot is megabytes and should not quietly spend the phone's data. And automatic phone→laptop clipboard <em>image</em> sync is not possible at all: since Android 10 an app cannot read the clipboard without focus, and a foreground service does not count. That is a platform rule, not a gap to close later.</p></div>
+      </div>
+    </article>
+
+    <article class="phase partial" tabindex="0">
+      <div class="node"><b></b><i></i></div>
+      <div class="card">
+        <div class="head">
+          <div class="desig">P4</div>
+          <h2 class="name">Automation &amp; Ambient</h2>
+          <div class="chip">Checkpoint met</div>
+        </div>
+        <ul class="payload">
+          <li><i class="s-ok">done</i>Automation API over D-Bus and local HTTP on 1799, token-authenticated</li>
+          <li><i class="s-ok">done</i>ESP8266 bridge with the daemon as the auth boundary and the inrush stagger enforced by a single serialised worker</li>
+          <li><i class="s-ok">done</i>HyperHDR client using the priority model — override below 245, clear to restore, no saved state</li>
+          <li><i class="s-ok">done</i>A second light backend that drives WLED directly over its realtime UDP protocol, chosen automatically. HyperHDR could not start against this strip at all: WLED&nbsp;16.0.1 on an ESP32-C3 will not answer <code>/json/info</code>, which is where HyperHDR reads the LED count, so it failed with <em>Empty WLED config</em> and retried once a second &mdash; which then slowed the endpoints that <em>did</em> work, from 1.1&nbsp;s to 5.4&nbsp;s. The UDP path touches none of that, and keeps both properties the priority model was chosen for: realtime data overrides while it flows, and stopping hands the strip back with no state saved</li>
+          <li><i class="s-ok">done</i>Profiles engine, user-editable, honest about which profiles are not idempotent</li>
+          <li><i class="s-ok">done</i>Profiles rewritten onto absolute relay sets now that the state is measured. Every step is idempotent, so applying a profile twice is the same as once &mdash; and applying one after someone used the wall switch <em>corrects</em> the room instead of inverting it. Relay identities are taken from the firmware (main light, night light, fan power) rather than assumed</li>
+          <li><i class="s-ok">done</i>Action ids 1&ndash;3 and 5&ndash;7 are exact. &ldquo;Turn the main light on&rdquo; used to compile down to a toggle, so asking for ON twice turned it off; it now names the state it wants</li>
+          <li><i class="s-ok">done</i>Proximity lock, off by default, deferring to any idle inhibitor</li>
+          <li><i class="s-ok">done</i>Absolute relay control — the firmware change shipped over OTA and the state is genuinely <em>measured</em></li>
+          <li><i class="s-ok">done</i>Sound-reactive lighting, per-half, following the actual stereo image</li>
+          <li><i class="s-todo">left</i>Orbit Node firmware v1 — LED protocol and screen-region ambient</li>
+          <li><i class="s-todo">left</i>Focus sync and presence automation on return; Tailscale for the unroutable-subnet case</li>
+        </ul>
+        <div class="check"><span>Checkpoint met</span><p>One profile switch drives the room lights, the ambient mode and the phone ringer together.</p></div>
+        <div class="evid"><span>Resolved</span><p>The constraint that shaped this phase is gone. The ESP served no relay state, so &ldquo;turn the light on&rdquo; was not expressible over HTTP — only &ldquo;toggle it&rdquo;, which means something different. Reading the Arduino firmware showed the capability already existed and was simply unreachable: <code>{"ON":n}</code> and <code>{"OFF":n}</code> were already absolute and already optocoupler-checked, just only callable from a schedule. So this needed no new wiring and no Arduino change — one NodeMCU endpoint, shipped over OTA.</p>
+        <p style="margin-top:10px">Now measured on the live board: <code>/api/state</code> returns <code>{"src":"measured","relays":[1,0,1],"fan":2,"fan_src":"intended","age_ms":3739}</code>. <code>src: "measured"</code> means the relay state is read from the optocouplers rather than remembered, so a change made at the physical two-way switch is reflected too. <code>fan_src</code> stays <code>"intended"</code> because the fan has no optocoupler — the firmware is explicit about which parts of its own report are observed and which are merely remembered, which is the difference between a status and a guess.</p>
+        <p style="margin-top:10px">Sound-reactive lighting now shows the stereo image, left half and right half, verified by reading the LED values back off the running 99-LED strip rather than trusting the send: a tone panned hard left and one panned hard right produced <code>left [224,2,0]</code> and <code>right [0,0,224]</code>. Three real bugs surfaced getting there, each found by measuring rather than reasoning — bands were compared by their <em>average</em> across 11, 82 and 650 FFT bins, so a treble tone read 0.9 where its peak was 52.5 and everything came out red; <code>parec</code> delivers nothing at all while the sink is idle rather than delivering silence, so the lights froze instead of fading; and silence used to mean a black strip, overriding the screen grabber, where standing aside and handing the strip back is plainly better.</p>
+        <p style="margin-top:10px">The second: loopback is not protection. Any page in the browser can POST to 127.0.0.1, because the browser is already on loopback. Every mutating route therefore requires a header that forces a CORS preflight the server never approves, with the token in a 0600 file.</p></div>
+      </div>
+    </article>
+
+    <article class="phase done" tabindex="0">
+      <div class="node"><b></b><i></i></div>
+      <div class="card">
+        <div class="head">
+          <div class="desig">P5</div>
+          <h2 class="name">Streaming</h2>
+          <div class="chip">Checkpoint met</div>
+        </div>
+        <ul class="payload">
+          <li><i class="s-ok">done</i>Bulk plane — a second TLS connection with binary framing, because base64 video is indefensible</li>
+          <li><i class="s-ok">done</i>GStreamer pipeline module — 720×1600 encodes at 64.5 fps, 1080p at 37.8, decode at 508 fps</li>
+          <li><i class="s-ok">done</i>Webcam mode — a real V4L2 device, proven by reading a frame back out with a separate consumer</li>
+          <li><i class="s-ok">done</i>Laptop → phone mirroring and phone-as-second-monitor — the real desktop at 1920×1080, a virtual monitor at exactly 720×1600</li>
+          <li><i class="s-ok">done</i>Phone → laptop mirroring — the phone's live screen in a window on the laptop, hardware H.264 both ends</li>
+          <li><i class="s-todo">left</i>USB tethering promoted to the bulk plane automatically</li>
+          <li><i class="s-todo">left</i>Give the mirroring window a real title instead of <code>Gst GTK Wayland Sink</code></li>
+          <li><i class="s-ok">done</i>Virtual input via RemoteDesktop — keysyms, absolute and relative pointer, buttons, scroll, touch; off by default and rate-limited</li>
+        </ul>
+        <div class="check"><span>Checkpoint</span><p>scrcpy and DroidCam uninstalled.</p></div>
+        <div class="evid"><span>De-risked already</span><p>The de-risking held up: both endpoints clear 30 fps with room to spare, which leaves the phone's Wi-Fi as the only real constraint. What the integration actually cost was three things none of the Phase 0 work could have surfaced — the listening side sends its identity before it knows which plane a connection is, a buffered read of 32 KiB stalls a low-bitrate stream for six seconds, and one stray <code>gst-launch</code> holding the loopback device breaks every later attempt with an error that names nothing relevant.</p></div>
+      </div>
+    </article>
+
+    <article class="phase partial" tabindex="0">
+      <div class="node"><b></b><i></i></div>
+      <div class="card">
+        <div class="head">
+          <div class="desig">P6</div>
+          <h2 class="name">Long Tail</h2>
+          <div class="chip">Partial</div>
+        </div>
+        <ul class="payload">
+          <li><i class="s-ok">done</i>Document scanner — phone captures, laptop corrects: multi-page drafts with editable edges, per-page rotation and colour, one PDF out</li>
+          <li><i class="s-ok">done</i>Voice: Whisper → intent matching, with hardware commands held to a far higher bar than software ones</li>
+          <li><i class="s-ok">done</i>OTP extraction from notifications, single-use, redacted from every snapshot</li>
+          <li><i class="s-ok">done</i>Source FFT on the laptop — reacts to what is playing, so headphones do not stop the lights</li>
+          <li><i class="s-part">deferred</i>Visual editor for the scanner — the operations are built and tested; the interface is not</li>
+          <li><i class="s-part">phone half</i>Multi-page <em>capture</em> — the laptop side is done, the phone still photographs one page at a time</li>
+          <li><i class="s-todo">left</i>Room FFT on the node; rotary encoder with on-screen dial overlay</li>
+          <li><i class="s-ok">done</i>Photo streaming — thumbnail and notification on capture, original on request</li>
+          <li><i class="s-ok">done</i>Find my device, both directions, with a Stop button on the device that is ringing</li>
+          <li><i class="s-ok">done</i>Run laptop commands from the phone, which sends an id and never a command line</li>
+          <li><i class="s-ok">done</i>Laptop as the phone's Bluetooth audio device &mdash; and it needed configuration, not code. The adapter already advertised <code>Audio Sink</code>, and the phone was already paired with <code>A2DP=100</code> and <code>HEADSET=100</code> in its own policy table; what was missing was the <em>hands-free</em> role, so call audio had nowhere to land. A WirePlumber drop-in adds <code>hfp_hf</code>/<code>hsp_hs</code> plus mSBC wideband, and the phone's card now presents as <code>audio-gateway (A2DP Source &amp; HSP/HFP AG)</code> &mdash; the laptop being the receiver and the hands-free unit. Verified silently: laptop muted, playback started on the phone, and <code>bluez_input.…&nbsp;Stream/Output/Audio&nbsp;state:&nbsp;running</code> appeared</li>
+          <li><i class="s-todo">left</i>Answering and hanging up calls from the laptop. The audio routes; the <em>control</em> does not. HFP call control needs ofono or an equivalent driving the AT commands, and neither is installed &mdash; so this is a real feature, not a setting</li>
+          <li><i class="s-todo">left</i>Streaming phone audio over Orbit's own link as a fallback for when Bluetooth is unavailable. Cannot carry calls: Android excludes <code>USAGE_VOICE_COMMUNICATION</code> from app-level playback capture</li>
+          <li><i class="s-todo">left</i>Compute offloading and the automation composer</li>
+        </ul>
+        <div class="check"><span>Checkpoint</span><p>Full scope delivered. Weakest features last, so they can be cut without cost.</p></div>
+        <div class="evid"><span>Verified</span><p>The scanner was rebuilt after its first shape proved wrong. Scanning one photo straight to a finished PDF made every correction impossible — and a real document is several pages, its detected edges are a <em>guess</em> that is sometimes wrong, and a page photographed in a hurry is sideways. Pages now collect in a draft that stays editable until finished. Verified on four real photographed pages: all four arrived into one draft, a hand-set crop, a rotation, a colour change and a reorder all applied, and one 4-page A4 PDF came out. Corners are stored against the original photo, so every re-render starts from full resolution instead of compounding the last crop.</p>
+        <p style="margin-top:10px">OCR is <strong>off by default</strong>, and that is a finding rather than a preference. Tesseract returns fluent-looking nonsense for handwriting — mean per-word confidence <strong>37</strong> on a page of handwritten notes against <strong>96</strong> on print, producing text like <code>"Poo fr29-e Lo SMe j /2o vice"</code>. Embedding that is worse than embedding nothing: the document advertises itself as searchable, searches for its real contents fail, and the noise contaminates anything that copies text out. So even when asked for, a text layer below a confidence floor is left out.</p>
+        <p style="margin-top:10px">Two traps worth recording. A phone photo is not the shape it claims — these are stored 4000×3000 with an EXIF orientation tag meaning 3000×4000 portrait, and ignoring the tag does not produce an obviously sideways image, it produces a corner detector that confidently finds a perfect <em>landscape</em> page. And four pages arriving at once each did read-modify-write on the draft index, so four transfers completed and the draft held <em>one</em> page; the index is now locked with <code>flock</code>, because the daemon is not the only writer.</p></div>
+      </div>
+    </article>
+
+    <div class="branch">
+      <h4>Parallel track — Orbit Node firmware</h4>
+      <p>The ESP32-C3 firmware replacing WLED does not wait for a phase of its own. Lighting lands in P4 alongside the automation API, the microphone and encoder arrive in P6, and the voice pipeline sits last. The node's schedules stay on the ESP8266 so the room keeps working with the laptop off — Orbit's richer scheduling layers on top rather than replacing it.</p>
+      <p style="margin-top:10px">Still not started, and now a deliberate decision rather than a queue position. The board exists and is surveyed: it runs <strong>WLED 16.0.1 on an ESP32-C3</strong> driving 99 LEDs, with the INMP441 already live on I2S and the rotary encoder wired but unused. Replacing WLED is authorised, and the honest reason not to is that nothing currently needs it — per-half ambient output turned out to be expressible through HyperHDR's image interface, so the case for owning the LED path rests on the encoder and room FFT alone. It also means re-implementing the Wayland grabber, the LED driver, smoothing and colour calibration, all of which work today. The moment to revisit is when the encoder is wanted, not before.</p>
+    </div>
+
+  </main>
+
+  <footer class="foot">
+    <p><strong>Rule for every phase:</strong> do not start the next one until the current phase is in daily use. That is the only honest test of whether the foundation underneath it holds. Each checkpoint is written as an observable outcome, not a list of finished tickets.</p>
+    <p style="margin-top:14px"><strong>Where the rule has been bent, and why:</strong> P2, P3 and P6 are open at once, and P4 has only just met its checkpoint. That is not drift, but the reason has changed. It was that the daemon halves had no UI to be &ldquo;in daily use&rdquo; from; it is now an explicit decision to finish the features first and review every interface afterwards, in one pass, once the shapes have stopped moving. The scanner is the argument for it: its first design — one photo straight to a finished PDF — was wrong in a way no amount of interface polish would have fixed, and a UI built on it would have been thrown away with it. What makes deferring safe is that every deferred surface has a working headless equivalent driven from <code>orbitctl</code>, so the operations are exercised and tested before anything draws them. The checkpoints above are still the gate: each phase names what is left rather than rounding up.</p>
+    <p style="margin-top:14px"><strong>On the evidence lines:</strong> every &ldquo;verified&rdquo; claim here was produced by a second, independent implementation of the protocol rather than by the daemon testing itself. A loopback test cannot catch a bug both ends share — that is exactly how the asymmetric handshake survived P1 — so the adversarial cases matter more than the happy path, and the failures found are recorded in <code>docs/TASKS.md</code> alongside the traps that cost real time.</p>
+    <p style="margin-top:14px"><strong>What &ldquo;verified&rdquo; has come to mean:</strong> read the result back out of the thing that was supposed to change, not out of the call that changed it. HyperHDR accepts a 2×1 image, answers <code>success: true</code>, and leaves the LEDs showing something else entirely; the phone reported <code>battery sent</code> every few seconds while the OS held no socket at all and the daemon had no session, because a write into a half-open connection succeeds locally and vanishes. Both were found by checking the far side — the LED stream, the socket table — and neither was visible from the return value. The same habit is why <code>tools/install-daemon.sh</code> now compares the installed binary against the built one: a successful <code>cargo build</code> says nothing about what is on your <code>PATH</code>, and an hour went into a feature that was working all along.</p>
+    <p style="margin-top:14px"><strong>Where a plan was overtaken by a better route:</strong> the browser extension was going to provide in-page volume and seek control. Firefox already publishes all of it over MPRIS, and so does VLC and everything else — so one plugin now controls them all with nothing to install, where an extension would have covered a single browser and needed signing, because release Firefox refuses unsigned add-ons permanently. Rich clipboard went the other way: it looked achievable and is not, at least not affordably. GNOME grants the selection only to a focused client, so a background helper reports success while the compositor keeps the previous owner — measured by polling for seven seconds and watching the clipboard never change. HTML still travels and is stored; only pasting it into a laptop application is missing, and the write verifies itself by reading back and falls back to plain text.</p>
+
+    <p style="margin-top:14px"><strong>Working away from the hardware:</strong> the strip and both boards are only reachable at home, so their behaviour is captured in <code>tests/fixtures/</code> — the real 99-LED perimeter layout, genuine LED-stream frames, the WLED and ESP8266 responses — and replayed by <code>tools/hyperhdr-stub.py</code> and <code>tools/esp-stub.py</code>. The stub copies the quirks that matter, including the silently-ignored small image, and errs conservative: something that renders correctly against it renders correctly on the strip. A behaviour verified <em>only</em> against a stub is still marked as such.</p>
+  </footer>
+
+</div>
+</body>
+</html>

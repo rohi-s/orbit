@@ -1,0 +1,219 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cantarell:wght@400;700&display=swap">
+  <style>
+    body { margin: 0; font-family: Cantarell, "Noto Sans", sans-serif; }
+    a { color: #7C3AED; } a:hover { color: #5B21B6; }
+    .num { font-variant-numeric: tabular-nums; }
+  </style>
+</helmet>
+
+<div style="width: 760px; padding: 32px; background: {{page}}; display: flex; flex-direction: column; gap: 14px; align-items: flex-start">
+
+  <div style="font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{dim}}">The expanded panel · click the pill</div>
+
+  <div style="width: 396px; background: {{sheet}}; border: 1px solid {{line}}; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 12px 36px rgba(0,0,0,{{shadow}})">
+
+    <!-- who and how -->
+    <div style="display: flex; align-items: center; gap: 10px; padding: 4px 6px 0 6px">
+      <div style="width: 34px; height: 34px; border-radius: 10px; background: {{accentSoft}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="{{accentText}}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="1.6" width="8" height="14.8" rx="1.8"/><path d="M8 13.8h2"/></svg>
+      </div>
+      <div style="display: flex; flex-direction: column; flex-grow: 1; gap: 1px">
+        <div style="font-size: 14px; font-weight: 700; color: {{fg}}">SM-A035F</div>
+        <div class="num" style="font-size: 11.5px; color: {{dim}}">Wi-Fi · 3ms · 87% charging</div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 6px">
+        <div style="width: 8px; height: 8px; border-radius: 4px; background: #3fb950"></div>
+        <div style="font-size: 11.5px; color: {{dim}}">linked</div>
+      </div>
+    </div>
+
+    <!-- media -->
+    <div style="background: {{card}}; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 9px">
+      <div style="display: flex; gap: 10px; align-items: flex-start">
+        <!-- no album art in the payload yet: a marked placeholder, not a fabricated cover -->
+        <div style="width: 44px; height: 44px; border-radius: 6px; background: {{artBg}}; border: 1px dashed {{artLine}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+          <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="{{dim}}" stroke-width="1.5" stroke-linecap="round"><circle cx="6.2" cy="13.2" r="2.4"/><circle cx="14" cy="11.4" r="2"/><path d="M8.6 13.2V4.4l7.4-1.6v8.6"/></svg>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
+          <div style="font-size: 13.5px; font-weight: 700; color: {{fg}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Jogi Ji Dheere Dheere</div>
+          <div style="font-size: 11.5px; color: {{dim}}">Firefox · on the phone</div>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px">
+        <div class="num" style="font-size: 11px; color: {{dim}}; min-width: 34px">2:32</div>
+        <div style="flex-grow: 1; height: 4px; border-radius: 2px; background: {{track}}; position: relative">
+          <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 32%; background: {{accent}}; border-radius: 2px"></div>
+          <div style="position: absolute; left: 32%; top: -3px; width: 10px; height: 10px; border-radius: 5px; background: {{accent}}; margin-left: -5px"></div>
+        </div>
+        <div class="num" style="font-size: 11px; color: {{dim}}; min-width: 34px; text-align: right">7:58</div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <div style="width: 30px; height: 30px; border-radius: 999px; display: flex; align-items: center; justify-content: center">
+          <svg width="17" height="17" viewBox="0 0 18 18" fill="{{fg}}" stroke="none"><path d="M13.4 3.6v10.8L6.8 9zM5.2 3.6h1.6v10.8H5.2z"/></svg>
+        </div>
+        <div style="width: 34px; height: 34px; border-radius: 999px; background: {{accent}}; display: flex; align-items: center; justify-content: center">
+          <svg width="16" height="16" viewBox="0 0 18 18" fill="#ffffff" stroke="none"><path d="M5.6 3.4h2.5v11.2H5.6zM9.9 3.4h2.5v11.2H9.9z"/></svg>
+        </div>
+        <div style="width: 30px; height: 30px; border-radius: 999px; display: flex; align-items: center; justify-content: center">
+          <svg width="17" height="17" viewBox="0 0 18 18" fill="{{fg}}" stroke="none"><path d="M4.6 3.6v10.8L11.2 9zM11.2 3.6h1.6v10.8h-1.6z"/></svg>
+        </div>
+        <div style="flex-grow: 1"></div>
+        <svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="{{dim}}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 7h2.2L9 4v10L5.6 11H3.4z"/><path d="M11.6 7.2c.9.9.9 2.7 0 3.6"/></svg>
+        <div style="width: 74px; height: 4px; border-radius: 2px; background: {{track}}; position: relative">
+          <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 62%; background: {{fg}}; opacity: 0.55; border-radius: 2px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- tiles: 96px min-width, from the stylesheet -->
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+      <div style="border-radius: 12px; padding: 10px 6px; background: {{tileOn}}; display: flex; flex-direction: column; align-items: center; gap: 3px; opacity: 1">
+        <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="{{accentText}}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.6" y="3.4" width="14.8" height="10" rx="1.6"/><path d="M7 16.6h6"/></svg>
+        <div style="font-size: 11.5px; font-weight: 700; color: {{accentText}}">Mirror</div>
+        <div style="font-size: 10.5px; color: {{accentText}}">phone</div>
+      </div>
+      <div style="border-radius: 12px; padding: 10px 6px; background: {{tileOff}}; display: flex; flex-direction: column; align-items: center; gap: 3px; opacity: 1">
+        <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="{{fg}}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.6" y="2.6" width="14.8" height="14.8" rx="2.2"/><path d="M14.2 2.6v14.8"/></svg>
+        <div style="font-size: 11.5px; font-weight: 700; color: {{fg}}">Trackpad</div>
+        <div style="font-size: 10.5px; color: {{dim}}">ready</div>
+      </div>
+      <div style="border-radius: 12px; padding: 10px 6px; background: {{tileOff}}; display: flex; flex-direction: column; align-items: center; gap: 3px; opacity: 1">
+        <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="{{fg}}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.4" width="10" height="15.2" rx="1.8"/><path d="M7.6 2.4h4.8v2.4H7.6z"/></svg>
+        <div style="font-size: 11.5px; font-weight: 700; color: {{fg}}">Clipboard</div>
+        <div style="font-size: 10.5px; color: {{dim}}">synced</div>
+      </div>
+      <div style="border-radius: 12px; padding: 10px 6px; background: {{tileOff}}; display: flex; flex-direction: column; align-items: center; gap: 3px; opacity: 1">
+        <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="{{fg}}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 6.4V3.6h2.8M14.4 3.6h2.8v2.8M17.2 13.6v2.8h-2.8M5.6 16.4H2.8v-2.8"/></svg>
+        <div style="font-size: 11.5px; font-weight: 700; color: {{fg}}">Scan</div>
+        <div style="font-size: 10.5px; color: {{dim}}">camera</div>
+      </div>
+      <div style="border-radius: 12px; padding: 10px 6px; background: {{tileOn}}; display: flex; flex-direction: column; align-items: center; gap: 3px; opacity: 1">
+        <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="{{accentText}}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.4 15.4h5.2M8.2 17.6h3.6"/><path d="M10 2.4a5 5 0 0 1 3 9v2.4H7v-2.4a5 5 0 0 1 3-9z"/></svg>
+        <div style="font-size: 11.5px; font-weight: 700; color: {{accentText}}">Lights</div>
+        <div style="font-size: 10.5px; color: {{accentText}}">perimeter</div>
+      </div>
+      <div style="border-radius: 12px; padding: 10px 6px; background: {{tileOff}}; display: flex; flex-direction: column; align-items: center; gap: 3px; opacity: 0.45">
+        <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="{{fg}}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="3.4"/><rect x="2.4" y="4.4" width="15.2" height="11.2" rx="2"/></svg>
+        <div style="font-size: 11.5px; font-weight: 700; color: {{fg}}">Webcam</div>
+        <div style="font-size: 10.5px; color: #d29922">WIP</div>
+      </div>
+    </div>
+
+    <!-- clipboard -->
+    <div style="display: flex; flex-direction: column; gap: 3px">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 2px 6px">
+        <div style="font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: {{dim}}">Clipboard</div>
+        <div style="font-size: 11px; color: {{accentText}}">History</div>
+      </div>
+      <sc-for list="{{clips}}" as="c" hint-placeholder-count="3">
+        <div style="display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 6px; background: {{c.bg}}">
+          <div style="font-size: 9.5px; font-weight: 700; letter-spacing: 0.04em; padding: 1px 5px; border-radius: 4px; background: {{c.tagBg}}; color: {{c.tagFg}}; flex-shrink: 0">{{c.from}}</div>
+          <div style="font-size: 12px; color: {{fg}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-grow: 1">{{c.text}}</div>
+          <sc-if value="{{c.pinned}}" hint-placeholder-val="{{true}}">
+            <svg width="13" height="13" viewBox="0 0 18 18" fill="#d29922" stroke="none"><path d="M9 1.8l2.2 4.5 5 .7-3.6 3.5.85 4.95L9 13.05 4.55 15.45l.85-4.95L1.8 7l5-.7z"/></svg>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+
+    <!-- notifications, grouped as the shipped code groups them -->
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <div style="font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: {{dim}}; padding: 2px 6px">Notifications</div>
+      <div style="display: flex; align-items: center; gap: 8px; padding: 0 6px">
+        <div style="width: 18px; height: 18px; border-radius: 9px; background: #25D366; border: 1px solid rgba(0,0,0,0.45); flex-shrink: 0"></div>
+        <div style="font-size: 12px; font-weight: 700; color: {{fg}}">WhatsApp</div>
+        <div style="font-size: 11px; color: {{dim}}">2</div>
+      </div>
+      <div style="padding-left: 12px; display: flex; flex-direction: column; gap: 3px">
+        <div style="display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 6px; background: {{card}}">
+          <div style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0; gap: 1px">
+            <div style="font-size: 12px; font-weight: 700; color: {{fg}}">Shubhi</div>
+            <div style="font-size: 11.5px; color: {{dim}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">are you coming home for dinner?</div>
+          </div>
+          <div style="font-size: 10.5px; padding: 2px 9px; border-radius: 999px; background: {{chipBg}}; color: {{fg}}; flex-shrink: 0">Reply</div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 6px; opacity: 0.62">
+          <div style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0; gap: 1px">
+            <div style="font-size: 12px; font-weight: 700; color: {{fg}}">Saral</div>
+            <div style="font-size: 11.5px; color: {{dim}}">sent a sticker</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Super+V: the history where a paste actually happens -->
+  <div style="display: flex; flex-direction: column; gap: 10px; padding-top: 6px">
+    <div style="font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{dim}}">Super+V · floating history at the pointer</div>
+    <div style="width: 340px; background: {{sheet}}; border: 1px solid {{line}}; border-radius: 12px; padding: 6px; display: flex; flex-direction: column; gap: 2px; box-shadow: 0 12px 36px rgba(0,0,0,{{shadow}})">
+      <div style="display: flex; align-items: center; gap: 8px; padding: 6px 8px 8px 8px">
+        <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="{{dim}}" stroke-width="1.7" stroke-linecap="round"><circle cx="8.8" cy="8.8" r="5.4"/><path d="M12.8 12.8l4 4"/></svg>
+        <div style="font-size: 12px; color: {{dim}}; flex-grow: 1">type to filter · ↑↓ to move · Enter to paste</div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 9px; padding: 7px 8px; border-radius: 6px; background: {{accentSoft}}">
+        <div style="font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 4px; background: {{accentLine}}; color: {{accentText}}">PHONE</div>
+        <div style="font-size: 12.5px; color: {{fg}}; flex-grow: 1">documentation</div>
+        <div class="num" style="font-size: 10.5px; color: {{accentText}}">1</div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 9px; padding: 7px 8px; border-radius: 6px">
+        <div style="font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 4px; background: {{chipBg}}; color: {{dim}}">LAPTOP</div>
+        <div style="font-size: 12.5px; color: {{fg}}; flex-grow: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">https://192.168.1.30/json/state</div>
+        <div class="num" style="font-size: 10.5px; color: {{dim}}">2</div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 9px; padding: 7px 8px; border-radius: 6px">
+        <div style="font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 4px; background: {{accentLine}}; color: {{accentText}}">PHONE</div>
+        <div style="font-size: 12.5px; color: {{fg}}; flex-grow: 1">SHIP-C-SELECTION-TOOLBAR</div>
+        <div class="num" style="font-size: 10.5px; color: {{dim}}">3</div>
+      </div>
+    </div>
+    <div style="width: 340px; font-size: 12px; color: {{dim}}; line-height: 1.6">Numbered so a glance plus a digit is a paste. Opens at the pointer rather than in the panel, because the paste happens where the cursor already is.</div>
+  </div>
+
+  <div style="width: 396px; font-size: 12px; color: {{dim}}; line-height: 1.6">Album art is a dashed placeholder on purpose — the media payload does not carry it yet. Drawing a fake cover would make the panel look finished and mislead whoever builds it.</div>
+
+</div>
+</x-dc>
+<script data-dc-script data-props='{"dark":{"editor":"boolean","default":true}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const d = this.props.dark ?? true;
+    const ink = d ? '#f2f0f5' : '#1a1720';
+    const dim = d ? '#9d99a6' : '#6b6672';
+    const accent = d ? '#A78BFA' : '#7C3AED';
+    const tileOn = d ? 'rgba(167,139,250,0.28)' : 'rgba(124,58,237,0.16)';
+    const tileOff = d ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.05)';
+    return {
+      page: d ? '#131316' : '#f2f0f4',
+      sheet: d ? '#232327' : '#ffffff',
+      card: d ? 'rgba(255,255,255,0.055)' : 'rgba(0,0,0,0.035)',
+      line: d ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.10)',
+      shadow: d ? '0.55' : '0.16',
+      track: d ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.14)',
+      chipBg: d ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.06)',
+      artBg: d ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.025)',
+      artLine: d ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.16)',
+      accentSoft: d ? 'rgba(167,139,250,0.18)' : 'rgba(124,58,237,0.12)',
+      fg: ink, dim, accent, accentText: accent, tileOn, tileOff,
+      accentLine: d ? 'rgba(167,139,250,0.22)' : 'rgba(124,58,237,0.14)',
+      clips: [
+        { from: 'PHONE',  text: 'documentation', pinned: false, bg: d ? 'rgba(255,255,255,0.055)' : 'rgba(0,0,0,0.035)', tagBg: d ? 'rgba(167,139,250,0.22)' : 'rgba(124,58,237,0.14)', tagFg: accent },
+        { from: 'LAPTOP', text: 'https://192.168.1.30/json/state', pinned: true, bg: d ? 'rgba(255,255,255,0.055)' : 'rgba(0,0,0,0.035)', tagBg: d ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.06)', tagFg: dim },
+        { from: 'PHONE',  text: 'SHIP-C-SELECTION-TOOLBAR', pinned: false, bg: d ? 'rgba(255,255,255,0.055)' : 'rgba(0,0,0,0.035)', tagBg: d ? 'rgba(167,139,250,0.22)' : 'rgba(124,58,237,0.14)', tagFg: accent },
+      ],
+    };
+  }
+}
+</script>
+</script>
+</body>
+</html>

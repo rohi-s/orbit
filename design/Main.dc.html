@@ -1,0 +1,160 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cantarell:wght@400;700&display=swap">
+  <style>
+    body { margin: 0; font-family: Cantarell, "Noto Sans", sans-serif; }
+    a { color: #A78BFA; } a:hover { color: #7C3AED; }
+    .num { font-variant-numeric: tabular-nums; }
+  </style>
+</helmet>
+
+<div style="width: 1180px; padding: 40px; background: #131316; color: #f2f0f5; display: flex; flex-direction: column; gap: 30px">
+
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <div style="font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #9d99a6">The Dynamic Island</div>
+    <div style="font-size: 30px; font-weight: 700; letter-spacing: -0.02em">One pill, seven shapes</div>
+    <div style="font-size: 14px; color: #9d99a6; max-width: 660px; line-height: 1.55">It never pops between them — every duration is a multiple of 16ms and every transition springs, because that is what <span class="num">island.js</span> already guarantees. Radius <span class="num">14px</span>, padding <span class="num">0 8px</span>, spacing <span class="num">6px</span>, plate <span class="num">rgba(255,255,255,0.07)</span>: measured, not chosen.</div>
+  </div>
+
+  <!-- live one, in its real context -->
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <div style="font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: #9d99a6">In the top bar — click the pill to morph it</div>
+    <div style="border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.09)">
+      <!-- the GNOME panel this lives in -->
+      <div style="height: 40px; background: #0d0d10; display: flex; align-items: center; justify-content: space-between; padding: 0 12px">
+        <div style="font-size: 13px; color: #cfcbd6">Activities</div>
+        <div class="num" style="font-size: 13px; color: #cfcbd6">Fri 21 Aug &nbsp;11:04</div>
+        <div style="display: flex; align-items: center; gap: 10px">
+          <div onClick="{{cycle}}" style="cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 0 8px; height: 26px; border-radius: 14px; background: {{live.plate}}; border: {{live.ring}}">
+            <div style="width: 8px; height: 8px; border-radius: 4px; background: {{live.dot}}; flex-shrink: 0"></div>
+            <sc-if value="{{live.meter}}" hint-placeholder-val="{{true}}">
+              <div style="display: flex; align-items: flex-end; gap: 2px; height: 11px">
+                <div style="width: 2px; height: 4px; background: #A78BFA; border-radius: 1px"></div>
+                <div style="width: 2px; height: 9px; background: #A78BFA; border-radius: 1px"></div>
+                <div style="width: 2px; height: 6px; background: #A78BFA; border-radius: 1px"></div>
+                <div style="width: 2px; height: 11px; background: #A78BFA; border-radius: 1px"></div>
+              </div>
+            </sc-if>
+            <div class="num" style="font-size: 12.5px; color: {{live.text}}; white-space: nowrap">{{live.label}}</div>
+            <sc-if value="{{live.chips}}" hint-placeholder-val="{{true}}">
+              <div style="display: flex; gap: 4px">
+                <sc-for list="{{live.chipList}}" as="c" hint-placeholder-count="2">
+                  <div style="font-size: 11px; padding: 1px 8px; border-radius: 999px; background: {{c.bg}}; color: {{c.fg}}; white-space: nowrap">{{c.text}}</div>
+                </sc-for>
+              </div>
+            </sc-if>
+          </div>
+          <div style="width: 15px; height: 15px; border-radius: 8px; border: 2px solid rgba(255,255,255,0.35)"></div>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"><path d="M2 6c3.5-3 8.5-3 12 0M4.5 9c2-1.8 5-1.8 7 0"/><circle cx="8" cy="12" r="0.9" fill="rgba(255,255,255,0.7)" stroke="none"/></svg>
+        </div>
+      </div>
+      <div style="height: 96px; background: linear-gradient(#17171b, #131316); display: flex; align-items: center; justify-content: center">
+        <div style="font-size: 12px; color: #4d4a55">{{live.caption}}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- every state, side by side -->
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <div style="font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: #9d99a6">All seven, for comparison</div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <sc-for list="{{states}}" as="s" hint-placeholder-count="7">
+        <div style="display: flex; align-items: center; gap: 20px; padding: 10px 14px; border-radius: 10px; background: #1b1b20">
+          <div style="width: 96px; font-size: 12px; color: #9d99a6; flex-shrink: 0">{{s.name}}</div>
+          <div style="width: 330px; flex-shrink: 0; display: flex">
+            <div style="display: flex; align-items: center; gap: 6px; padding: 0 8px; height: 26px; border-radius: 14px; background: {{s.plate}}; border: {{s.ring}}">
+              <div style="width: 8px; height: 8px; border-radius: 4px; background: {{s.dot}}; flex-shrink: 0"></div>
+              <sc-if value="{{s.meter}}" hint-placeholder-val="{{true}}">
+                <div style="display: flex; align-items: flex-end; gap: 2px; height: 11px">
+                  <div style="width: 2px; height: 4px; background: #A78BFA; border-radius: 1px"></div>
+                  <div style="width: 2px; height: 9px; background: #A78BFA; border-radius: 1px"></div>
+                  <div style="width: 2px; height: 6px; background: #A78BFA; border-radius: 1px"></div>
+                  <div style="width: 2px; height: 11px; background: #A78BFA; border-radius: 1px"></div>
+                </div>
+              </sc-if>
+              <div class="num" style="font-size: 12.5px; color: {{s.text}}; white-space: nowrap">{{s.label}}</div>
+              <sc-if value="{{s.chips}}" hint-placeholder-val="{{true}}">
+                <div style="display: flex; gap: 4px">
+                  <sc-for list="{{s.chipList}}" as="c" hint-placeholder-count="2">
+                    <div style="font-size: 11px; padding: 1px 8px; border-radius: 999px; background: {{c.bg}}; color: {{c.fg}}; white-space: nowrap">{{c.text}}</div>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </div>
+          </div>
+          <div style="font-size: 12.5px; color: #78747f; line-height: 1.5">{{s.why}}</div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display: flex; gap: 14px; padding: 16px 18px; border-radius: 12px; background: rgba(167,139,250,0.10); border: 1px solid rgba(167,139,250,0.22)">
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#A78BFA" stroke-width="1.6" stroke-linecap="round" style="flex-shrink: 0; margin-top: 1px"><circle cx="9" cy="9" r="7.2"/><path d="M9 5.6v.01M9 8v4.4"/></svg>
+    <div style="font-size: 13px; color: #cfcbd6; line-height: 1.6">The call ring is drawn <em>outside</em> the pill in a BinLayout and contributes no width, so a call arriving never makes the panel jump sideways — that constraint is already in the shipped code and the design keeps it. Same reason the dot is a fixed <span class="num">8px</span> rather than scaling with the label.</div>
+  </div>
+
+</div>
+</x-dc>
+<script data-dc-script data-props='{"state":{"editor":"enum","default":"media","options":["idle","media","call","mirroring","file","clipboard","unlinked"]}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { i: null }; }
+
+  all() {
+    const plate = 'rgba(255,255,255,0.07)';
+    const violet = '#A78BFA';
+    const white = '#eeecf2';
+    return [
+      { key: 'idle', name: 'idle', label: 'rohi-s', dot: '#3fb950', text: white, plate,
+        ring: 'none', meter: false, chips: false, chipList: [],
+        caption: 'nothing happening — just the link and who it is',
+        why: 'Green dot, name, nothing else. The resting state has to be quiet enough to ignore.' },
+      { key: 'media', name: 'media', label: 'Jogi Ji Dheere Dheere', dot: '#A78BFA', text: white, plate,
+        ring: 'none', meter: true, chips: false, chipList: [],
+        caption: 'playing on the phone, controllable from here',
+        why: 'The meter is the only moving part. Title ellipsizes; the bars never resize the pill.' },
+      { key: 'call', name: 'call', label: 'Shubhi', dot: '#A78BFA', text: violet, plate,
+        ring: '2px solid #A78BFA', meter: false, chips: true,
+        chipList: [{ text: 'Answer', bg: 'rgba(63,185,80,0.22)', fg: '#3fb950' }, { text: 'End', bg: 'rgba(255,123,114,0.22)', fg: '#ff7b72' }],
+        caption: 'ring drawn outside the pill — no width, no panel jump',
+        why: 'The only state with actions in the pill itself, because it is the only one that is time-critical.' },
+      { key: 'mirroring', name: 'mirroring', label: 'mirroring · 30fps', dot: '#A78BFA', text: white, plate,
+        ring: 'none', meter: false, chips: true, chipList: [{ text: 'End', bg: 'rgba(255,255,255,0.12)', fg: '#eeecf2' }],
+        caption: 'a live capture is running and you can always stop it',
+        why: 'End is always present while capturing. A screen being shared must never be hard to un-share.' },
+      { key: 'file', name: 'file received', label: 'scan_04.pdf', dot: '#A78BFA', text: white, plate,
+        ring: 'none', meter: false, chips: true, chipList: [{ text: 'Open', bg: 'rgba(167,139,250,0.22)', fg: '#A78BFA' }],
+        caption: 'settles back to idle on its own after a few seconds',
+        why: 'Transient by nature, so it self-dismisses — but not before offering the one action worth having.' },
+      { key: 'clipboard', name: 'clipboard', label: '“documentation”', dot: '#A78BFA', text: white, plate,
+        ring: 'none', meter: false, chips: false, chipList: [],
+        caption: 'confirmation that it actually arrived',
+        why: 'Exists because a silent clipboard sync is indistinguishable from a broken one.' },
+      { key: 'unlinked', name: 'unlinked', label: 'phone away', dot: '#d29922', text: '#b8b3c0',
+        plate: 'transparent', ring: 'none', meter: false, chips: false, chipList: [],
+        caption: 'plate removed — it recedes instead of alarming',
+        why: 'Amber, and the plate drops away entirely. Absence should read as absence, not as an error.' },
+    ];
+  }
+
+  renderVals() {
+    const states = this.all();
+    const chosen = this.state.i === null
+      ? Math.max(0, states.findIndex((s) => s.key === (this.props.state ?? 'media')))
+      : this.state.i % states.length;
+    return {
+      states,
+      live: states[chosen],
+      cycle: () => this.setState({ i: (chosen + 1) % states.length }),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+{
+  "pages": [
+    {
+      "id": "laptop",
+      "name": "Laptop"
+    },
+    {
+      "id": "phone",
+      "name": "Phone"
+    },
+    {
+      "id": "surfaces",
+      "name": "Surfaces & tokens"
+    }
+  ],
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "page": "laptop",
+      "x": 0,
+      "y": 0,
+      "w": 1260,
+      "h": 900,
+      "title": "The island \u2014 all seven states"
+    },
+    {
+      "file": "Panel.dc.html",
+      "page": "laptop",
+      "x": 1330,
+      "y": 0,
+      "w": 1240,
+      "h": 1160,
+      "title": "Expanded panel + Super+V history"
+    },
+    {
+      "file": "Phone.dc.html",
+      "page": "phone",
+      "x": 0,
+      "y": 0,
+      "w": 1012,
+      "h": 955,
+      "title": "The app \u2014 tap the tabs"
+    },
+    {
+      "file": "Docs.dc.html",
+      "page": "phone",
+      "x": 1080,
+      "y": 0,
+      "w": 976,
+      "h": 910,
+      "title": "Document editor"
+    },
+    {
+      "file": "FindMe.dc.html",
+      "page": "phone",
+      "x": 2124,
+      "y": 0,
+      "w": 956,
+      "h": 880,
+      "title": "Find my phone \u2014 tap the knob"
+    },
+    {
+      "file": "Widgets.dc.html",
+      "page": "surfaces",
+      "x": 0,
+      "y": 0,
+      "w": 976,
+      "h": 860,
+      "title": "Home-screen widgets"
+    },
+    {
+      "file": "Notifications.dc.html",
+      "page": "surfaces",
+      "x": 1044,
+      "y": 0,
+      "w": 956,
+      "h": 920,
+      "title": "Notifications"
+    },
+    {
+      "file": "Tokens.dc.html",
+      "page": "surfaces",
+      "x": 2068,
+      "y": 0,
+      "w": 1260,
+      "h": 940,
+      "title": "Tokens \u2014 colour, type, motion"
+    },
+    {
+      "file": "Lights.dc.html",
+      "page": "phone",
+      "x": 3168,
+      "y": 0,
+      "w": 976,
+      "h": 950,
+      "title": "Lights & room"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "start-here",
+      "page": "laptop",
+      "x": 0,
+      "y": -150,
+      "w": 520,
+      "text": "Start here. Click the pill in the top bar to morph it through all seven states.\n\nEvery number in this canvas \u2014 radii, the 8px dot, tabular numerals, the 16ms motion floor \u2014 was read out of your extension's stylesheet.css and island.js rather than chosen."
+    },
+    {
+      "id": "violet-rule",
+      "page": "laptop",
+      "x": 1330,
+      "y": -150,
+      "w": 460,
+      "text": "Violet took over exactly the role #58a6ff held: active, busy, calling, brand.\n\nGreen, amber and red are untouched, because your own stylesheet says it \u2014 semantic colour is not decoration.\n\nBelow the panel: Super+V, numbered so a glance plus a digit is a paste."
+    },
+    {
+      "id": "phone-note",
+      "page": "phone",
+      "x": 0,
+      "y": -150,
+      "w": 520,
+      "text": "The tabs work \u2014 tap Home / Media / Mirror / Clip / More.\n\n411dp wide, which is your actual device: 720px at density 1.75. No painted status bar or keyboard, because the real ones draw on top of them.\n\nMedia now carries 5-second skips and search-and-play; Lights is the roomcontrol merge, reached from Home."
+    },
+    {
+      "id": "wip-note",
+      "page": "phone",
+      "x": 2124,
+      "y": -150,
+      "w": 460,
+      "text": "Tap the slider knob to advance it. It commits at 70% \u2014 not 100%, which people fail to reach and call broken, and not 50%, which an accidental drag would hit."
+    },
+    {
+      "id": "placeholder-note",
+      "page": "surfaces",
+      "x": 0,
+      "y": -150,
+      "w": 520,
+      "text": "Album art is a dashed placeholder everywhere it appears \u2014 the media payload has no art field yet, and a fake cover would make these look finished while misleading whoever builds them.\n\nNotifications now carry no call or media entry: Android owns both and does them better."
+    },
+    {
+      "id": "search-note",
+      "page": "phone",
+      "x": 3168,
+      "y": -150,
+      "w": 460,
+      "text": "Search-and-play is real, not aspirational: yt-dlp is already on your laptop and returns five organic results with no API key and no sponsored slots. Verified against your own track."
+    }
+  ],
+  "launch": {
+    "view": "canvas",
+    "page": "phone"
+  }
+}

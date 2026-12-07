@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The NodeMCU only speaks plain HTTP, and its address is user-configurable, so the
+     host cannot be enumerated ahead of time. <domain> matches hostnames only - it does
+     NOT accept CIDR ranges - so a per-subnet allowlist silently matches nothing.
+     This is a LAN-only controller app, so cleartext is permitted outright. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

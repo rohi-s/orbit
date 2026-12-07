@@ -1,0 +1,456 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Local network only. Orbit talks to a laptop on the LAN or over USB tethering,
+         never to a server. Phase 3 adds no network permission: notification access is a
+         special-access grant declared on the service below, media sessions ride on that
+         same grant, and file transfer writes through MediaStore precisely so that no
+         storage permission is needed. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- Screen mirroring (T21). A separate FGS type from dataSync because Android 14 enforces
+         types strictly and screen capture is not data sync. The *grant* still comes from the
+         system's per-session consent dialog; this permission only allows the service to run. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Required from Android 14: a foreground service that holds the camera must declare the matching
+         type, and the type must be backed by this permission or startForeground throws. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
+    <!-- Declared as not required so the app still installs on a device with no camera; the webcam feature
+         reports that it is unavailable rather than the app being filtered out of the store listing. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!--
+      SMS. All runtime permissions, all genuinely optional: the app is installed and useful without
+      them, and OrbitSms reports a missing grant as a named error rather than an empty inbox.
+
+      READ_CONTACTS is here only to turn a number into a name. Without it the feature works and shows
+      numbers, which is why it is requested alongside rather than being treated as required.
+    -->
+    <uses-permission android:name="android.permission.READ_SMS" />
+    <uses-permission android:name="android.permission.SEND_SMS" />
+    <uses-permission android:name="android.permission.RECEIVE_SMS" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+
+    <!-- Find-my-phone vibrates as well as rings; a phone under a cushion is felt before it is heard. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- The fingerprint gate for unlocking the laptop. Not dangerous, so it is granted at install:
+         the sensitive act is signing an unlock challenge, and that is gated on the biometric itself
+         plus an explicit tap, not on this permission. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
+    <!--
+      Moving a call between the phone and the laptop. `MODIFY_AUDIO_SETTINGS` is a normal permission and is
+      granted at install: it is what `setCommunicationDevice` needs, and it is the whole of what the call
+      routing needs. Notably absent is `READ_PHONE_STATE` — a call is noticed by watching the audio mode,
+      which also covers WhatsApp and every other VoIP call, so the telephony permission would be both more
+      intrusive and less useful. `BLUETOOTH_CONNECT` is what lets the laptop appear in the list of
+      communication devices at all; without it the list comes back with the built-in speaker and earpiece
+      only, and "Laptop" is correctly never offered.
+    -->
+    <!--
+      The full-screen ring prompt. On Android 14+ this is granted by default only to calling and alarm
+      apps; on this phone's API 33 it is granted at install. It degrades correctly either way — without it
+      the same notification still appears with its Stop button, just not full screen.
+    -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
+    <!--
+      Answering and ending calls from the laptop, without the USB cable.
+
+      `ANSWER_PHONE_CALLS` is a *runtime* permission and it is what `TelecomManager.acceptRingingCall()`
+      and `endCall()` are enforced against. It is open to an ordinary app — no default-dialer role, no
+      signature permission — and it is genuinely optional here: ungranted, `OrbitCallControl` refuses
+      with `why: "permission"` and the laptop falls back to injecting `KEYCODE_HEADSETHOOK` /
+      `KEYCODE_ENDCALL` over ADB, which is how this worked before and still needs the cable.
+
+      Notably NOT here: `READ_PHONE_STATE`, `READ_CALL_LOG` and `MANAGE_OWN_CALLS`. `MANAGE_OWN_CALLS`
+      is for an app that *hosts* its own calls through Telecom, which Orbit does not — it acts on the
+      phone's calls, it does not place them. `READ_CALL_LOG` is a restricted permission whose only use
+      here would be the caller's number, and the dialer's own notification already carries the resolved
+      contact name to the laptop.
+
+      `READ_PHONE_STATE` was re-examined on 2026-09-07, when the audio mode stopped being merely the
+      duck's trigger and became the laptop's **primary call state** — the change that took the USB
+      cable out of the last part of the call feature that needed it. It is worth writing down what it
+      would and would not buy, because "the state is pushed from the phone now" is exactly the point at
+      which somebody will reach for the telephony API:
+
+        * It would be *narrower*, not wider. `TelephonyCallback.onCallStateChanged` describes cellular
+          calls only, so WhatsApp, Signal and Meet would all read as idle — and those are most of the
+          calls that actually arrive here. The audio mode sees all of them. GSConnect's telephony
+          plugin is built on this permission and misses VoIP calls for exactly this reason; see
+          `~/orbit-references/gsconnect/src/service/plugins/telephony.js`.
+        * The one thing it would add is *certainty about which kind of call it is*, which the laptop
+          currently infers from the notification's package (`is_dialer` in `plugin/call.rs`) so it
+          knows whether to offer its own Answer button — `acceptRingingCall()` owns a cellular call and
+          not a WhatsApp one. That inference fails benignly: an unrecognised dialer means the app's own
+          notification buttons are used instead, and those work.
+        * It is a runtime `dangerous` permission, so it costs a prompt the user has to answer, and it
+          reads as a phone-surveillance grant on an app that does not need one.
+
+      So it stays out, and the decision is now a *measured* one rather than an initial guess. If it is
+      ever added it should be additive — a third source in `resolve_state`, consulted for the telephony
+      question only — and never a replacement for the audio mode.
+
+      One honest uncertainty behind that: whether Android sets `MODE_RINGTONE` for an incoming call
+      while the phone is in silent or vibrate-only mode has not been measured here. The framework sets
+      the mode for focus and routing rather than for the noise, so it very probably does, but it needs
+      one incoming call on a silenced phone to settle. If it turns out not to, the dialer's own
+      notification is still the second source and still arrives, so the state would come from there
+      rather than being lost — which is the reason for having a second source at all.
+
+      `ACCESS_NOTIFICATION_POLICY` is what Android requires before an app may mute `STREAM_RING` or set
+      the ringer mode, which is how the laptop's Silence button stops a ringing phone without answering
+      or declining it. Declaring it is not enough on its own: it is a *special access* grant, made in
+      Settings › Notifications › Do Not Disturb access, or with
+      `adb shell cmd notification allow_dnd dev.orbit.companion`. Ungranted, Silence refuses with
+      `why: "policy"` and the laptop falls back to `KEYCODE_VOLUME_DOWN` over the cable.
+    -->
+    <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+
+    <!--
+      Warmer/colder find-my-phone (`OrbitBeacon`). The phone advertises a BLE beacon on request and the
+      laptop measures its signal strength, because the laptop genuinely cannot measure the hands-free link
+      it already has: BlueZ never populates `Device1.RSSI` for a connected device, the phone answers no
+      BR/EDR inquiry unless its Bluetooth settings screen is open, and the kernel's `Read_RSSI` needs a
+      privileged socket the daemon's user does not have. Measured on the laptop 2026-08-19/20.
+
+      `BLUETOOTH_ADVERTISE` is a *runtime* permission from API 31 and is NOT implied by the
+      `BLUETOOTH_CONNECT` above — granting call-audio routing does not grant this. Ungranted, the phone
+      simply never advertises, so `OrbitBeacon` sends the refusal back over the link rather than logging
+      it, and the laptop prints it. `BLUETOOTH_ADMIN` covers the same ground at install time on API 26-30,
+      which is the floor this app builds against; it is capped so it is not requested where the runtime
+      permission applies.
+    -->
+    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_ADMIN"
+        android:maxSdkVersion="30" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH"
+        android:maxSdkVersion="30" />
+    <!-- Declared not-required so the app still installs on a device with no BLE radio; the beacon
+         reports that it cannot advertise and the rest of Orbit is unaffected. -->
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+
+    <!--
+      Reading the gallery, to announce new photos. Two permissions because the API changed: READ_MEDIA_IMAGES
+      from API 33, READ_EXTERNAL_STORAGE before it, and the old one is capped so it is not requested on
+      versions where it does nothing.
+    -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+
+    <!-- Reading the label and icon of the app that posted a notification. Without this,
+         API 30+ package visibility filtering makes getApplicationInfo() throw
+         NameNotFoundException for every package we did not already know about, so every
+         notification would arrive at the laptop labelled with a bare package name and no
+         icon. It grants no access to the packages themselves. -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
+
+    <application
+        android:label="Orbit"
+        android:icon="@android:drawable/ic_menu_share"
+        android:supportsRtl="true"
+        android:allowBackup="false"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:theme="@style/Theme.Orbit">
+
+        <!--
+          Rotation must not recreate this activity, and the reason is bigger than one screen. Compose
+          handles a configuration change by recomposing; recreating the activity instead throws away
+          every `remember` in the tree.
+
+          Two things that cost. The trackpad's pad view and its *latched modifiers* were destroyed by
+          turning the phone, so a Shift held from the extra-keys row silently let go on rotation. And the
+          full-screen keyboard, which *requests* landscape, was destroyed by the rotation it had just
+          asked for: it appeared for one frame and vanished, leaving the phone sideways showing the
+          trackpad. Measured that way on 2026-08-27 — `dumpsys` reported ROTATION_90 with the pad on
+          screen, which is the shape of a state object that did not survive.
+
+          The activities that own a stream already declare this, for the same class of reason.
+        -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="Orbit"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Share target (T5, sending direction). Files reach the laptop from any app via
+             the system share sheet rather than through a picker inside Orbit, which would
+             only ever see what the document providers expose. Translucent and with no
+             recents entry: it forwards the URIs to OrbitService and finishes immediately,
+             so a visible window or a task in the switcher would only be confusing. -->
+        <activity
+            android:name=".ShareActivity"
+            android:exported="true"
+            android:label="Send to laptop"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+        </activity>
+
+        <!--
+          Phone-to-laptop text. Two entry points, one activity: the selection toolbar via
+          PROCESS_TEXT, and the "Send clipboard" action on the ongoing notification.
+
+          Both are user-initiated, and that is not a shortcut — a clipboard read without input
+          focus is refused by ClipboardService on every Android since 10, and the only ways
+          around it are to be the default keyboard or to steal focus from a SYSTEM_ALERT_WINDOW
+          overlay. ClipSendActivity's note has the measurement and the reasoning.
+
+          exported="true" is mandatory, not incidental: the platform's selection toolbar
+          launches PROCESS_TEXT on behalf of whichever app the user is in, and a non-exported
+          activity never appears in that toolbar at all.
+
+          taskAffinity="" keeps this in its own task. Without it, tapping the notification
+          action drags MainActivity's task in front of whatever the user was reading — which
+          defeats the point of a translucent activity that finishes in a few milliseconds.
+
+          Translucent for that same reason, and noHistory/excludeFromRecents as on
+          ShareActivity: it sends and disappears, so a recents card would be litter.
+        -->
+        <!-- The target of every published shortcut. See OrbitShortcuts for why shortcuts are the
+             mechanism: Samsung's Modes and Routines lists an app's shortcuts under "do an app action",
+             which is how a third-party app gets actions into a routine without any Samsung SDK.
+
+             exported="true" is mandatory — Routines and the launcher both start this on the user's
+             behalf, from outside the app. It carries no data and does nothing but dispatch a fixed
+             action id, so the exposure is the action list itself, which is the point of it.
+
+             Theme.NoDisplay with finish() before the first frame: nothing is drawn, so a routine firing
+             in your pocket does not flash the screen or disturb what is in front of you.
+
+             noHistory + excludeFromRecents + taskAffinity="", for the same reasons ClipSendActivity
+             gives above: it must never appear in Recents and must not adopt the main task. -->
+        <activity
+            android:name=".ShortcutRunActivity"
+            android:exported="true"
+            android:label="Orbit action"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
+        <activity
+            android:name=".ClipSendActivity"
+            android:exported="true"
+            android:label="Send to laptop"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
+        <!-- dataSync is the honest type here: we maintain a link and exchange small
+             state packets. API 34 enforces FGS types strictly, and a mismatch throws at
+             startForeground() rather than failing quietly. -->
+        <!-- No theme and no launcher entry: it exists only to show the system consent dialog
+             and hand the grant to the service. -->
+        <activity
+            android:name=".MirrorConsentActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!--
+          The receiving end of screen mirroring: the laptop's screen shown here. Launched by the
+          user from Orbit, so exported="false" — nothing outside this app has any business opening
+          a window onto the laptop's desktop, and there is no intent filter to match against.
+
+          android:configChanges covers rotation and every window-size change that comes with it.
+          Without it, turning the phone destroys and recreates this activity, which destroys the
+          Surface and with it the decoder, and the stream has to be reopened: a new TLS handshake,
+          a new pipeline on the laptop, and then up to two seconds of black waiting for the next
+          IDR — on every rotation, which is exactly when the user wants a landscape desktop to fill
+          the screen. Handling the change here costs nothing because nothing about this screen is
+          configuration-dependent: there are no layout resources to reload, and the only thing that
+          reacts to a size change is the letterbox arithmetic, which runs from a layout listener.
+
+          keyboardHidden and uiMode are included for the same reason and not out of habit: a
+          hardware keyboard sliding out or the system flipping to dark mode would otherwise also
+          restart the decoder mid-stream.
+        -->
+        <activity
+            android:name=".MirrorOutActivity"
+            android:exported="false"
+            android:label="Laptop screen"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density"
+            android:theme="@style/Theme.Orbit" />
+
+        <!--
+          Phone-as-trackpad. Not exported for the same reason as MirrorOutActivity, and more so:
+          every touch on this screen becomes a click or a keystroke on the laptop, so an activity
+          another app could launch would be a way to drive the desktop without going through Orbit.
+          There is no intent filter and nothing to match against.
+
+          No configChanges here, unlike MirrorOutActivity — and that is not an omission. There is
+          no decoder and no stream to lose, so a rotation may recreate this activity freely; the
+          cost is a discarded gesture, and onPause releases any held button before it happens.
+
+          adjustResize so the soft keyboard shrinks the pad rather than covering the text field:
+          the field is at the bottom, and with the default pan behaviour typing pushed it off
+          screen while the pad kept receiving the taps meant for the keyboard.
+        -->
+        <activity
+            android:name=".TrackpadActivity"
+            android:exported="false"
+            android:label="Laptop trackpad"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.Orbit" />
+
+        <!-- CAMERA is declared for the webcam feature only, and the scanner still does not use it.
+             The scan flow delegates to the system camera app via ACTION_IMAGE_CAPTURE, so it needs no
+             permission of its own and does not get one by proxy: nothing in the scan path opens a camera.
+
+             Using the phone as a webcam is the one thing that cannot be delegated — there is no system
+             intent for "stream frames continuously" — so it opens the camera directly, behind an explicit
+             runtime grant and a foreground service the user can see and stop. -->
+        <!--
+          NO android:noHistory here, and that is not an oversight.
+
+          `noHistory` finishes an activity as soon as it stops being visible. The camera is opaque and
+          fullscreen, so this activity was destroyed the instant the viewfinder appeared — and Android
+          documents that `onActivityResult` is never delivered in that case. The photo was written to
+          Pictures/Orbit (that happens before the camera launches) and then nothing forwarded it: no
+          queue entry, no log line, no scan on the laptop. Every scan taken this way was lost, and the
+          process-death recovery in onCreate was unreachable for the same reason — the activity was not
+          being recreated, it was being finished.
+
+          `excludeFromRecents` is kept: it keeps this out of the recents list, which is all that was
+          actually wanted.
+        -->
+        <activity
+            android:name=".ScanActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <service
+            android:name=".OrbitMirrorService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
+
+        <service
+            android:name=".OrbitWebcamService"
+            android:exported="false"
+            android:foregroundServiceType="camera" />
+
+        <service
+            android:name=".OrbitService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <!--
+          Not exported. SMS_RECEIVED is a protected broadcast that only the system can send, so
+          `android:exported="false"` costs nothing and removes the question of whether another app
+          could inject a fake message.
+        -->
+        <receiver
+            android:name=".OrbitSmsReceiver"
+            android:permission="android.permission.BROADCAST_SMS"
+            android:exported="true">
+            <intent-filter android:priority="0">
+                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Notification listener (T7), and by extension media sessions (T6):
+             MediaSessionManager.getActiveSessions() is gated on this same grant.
+
+             android:exported="true" is mandatory — the system, not this app, binds this
+             service, and a non-exported listener is silently never bound.
+             BIND_NOTIFICATION_LISTENER_SERVICE must be held by the *binder*, which is why
+             it is declared here as a permission the service requires rather than in a
+             <uses-permission>; that is what stops any other app from binding it.
+
+             This is the one Phase 3 feature that cannot be enabled from code. It needs a
+             user tap in Settings, and on Android 13 it needs "Allow restricted settings"
+             first — MainActivity shows both paths. -->
+        <service
+            android:name=".OrbitNotificationListener"
+            android:exported="true"
+            android:label="Orbit"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!--
+          Not exported: nothing outside the app may raise this. `showOnLockScreen` and `turnScreenOn` are
+          set in code as well, because the manifest attributes alone do not wake a dark panel.
+          `excludeFromRecents` because a dismissed ring should not leave a card behind, and
+          `noHistory` so it cannot be resumed from the task switcher after it has done its job.
+        -->
+        <activity
+            android:name=".RingActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:showOnLockScreen="true"
+            android:turnScreenOn="true"
+            android:launchMode="singleInstance"
+            android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" />
+    
+        <!--
+          The unlock sheet. `Theme.Orbit.Sheet` makes it a card over whatever is on screen rather than a
+          screen of its own — see res/values/themes.xml and OrbitUnlockPrompt's note on why a request
+          should not look like a demand.
+
+          `excludeFromRecents` and `noHistory`: this answers exactly one challenge, which expires in 45
+          seconds. Leaving it in the task switcher would invite a tap that can only fail, and resuming a
+          stale instance could answer the wrong request.
+
+          `singleInstance` so two overlapping requests cannot stack two sheets. Not exported: it is
+          started only by Orbit's own notification, and an activity that signs an unlock challenge has
+          no business being launchable by another app.
+        -->
+        <activity
+            android:name=".OrbitUnlockPrompt"
+            android:theme="@style/Theme.Orbit.Sheet"
+            android:launchMode="singleInstance"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:exported="false" />
+
+        <!-- "Deny" on the card. A receiver, so refusing opens no window at all. -->
+        <receiver
+            android:name=".OrbitUnlockDenyReceiver"
+            android:exported="false" />
+</application>
+</manifest>

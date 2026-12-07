@@ -1,0 +1,98 @@
+[package]
+name = "orbitd"
+version = "0.1.0"
+edition = "2021"
+description = "Orbit daemon — phone/laptop integration. Does the real work; the GNOME Shell extension is UI only."
+license = "MIT"
+
+[[bin]]
+name = "orbitd"
+path = "src/main.rs"
+
+[[bin]]
+name = "orbitctl"
+path = "src/bin/orbitctl.rs"
+
+# The program PAM runs. Its own binary rather than a subcommand of `orbitctl`, and that is a
+# security decision rather than a packaging one: it is installed into a system path, run as root by
+# `pam_exec` at a lock screen, and its whole argument is that it is small enough to audit. Bundling
+# it into a 3800-line CLI would have thrown that away, and `orbitctl` would then be a program root
+# executes at a lock screen. It links `std`, `ring`, `serde_json` and `base64` — no async runtime,
+# no D-Bus, no network. See src/bin/orbit-unlock-helper.rs and docs/UNLOCK_DESIGN.md.
+# Wakes the lock screen so its PAM conversation starts, which is the only thing that makes
+# unlock-by-phone reachable without a physical keyboard. Its own binary and setuid-root for the same
+# reason as the unlock helper: small enough to audit. It takes no arguments and can emit exactly two
+# keycodes. See src/bin/orbit-greeter-wake.rs.
+[[bin]]
+name = "orbit-greeter-wake"
+path = "src/bin/orbit-greeter-wake.rs"
+
+[[bin]]
+name = "orbit-unlock-helper"
+path = "src/bin/orbit-unlock-helper.rs"
+
+[dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "sync", "io-util", "process", "signal", "fs"] }
+
+# zbus MUST use the tokio reactor, not its default async-io one.
+#
+# With default features, zbus pulls in async-process/async-signal, which installs
+# its own SIGCHLD handler. That competes with tokio's process reaper: a child
+# spawned via tokio::process exits, the other handler consumes the signal, and
+# `.output().await` never completes. Symptom was every capability/link probe that
+# shells out hanging forever while the same command ran fine standalone — the
+# D-Bus call just timed out with no error. Diagnosed in Phase 1, 2026-08-14.
+zbus = { version = "5", default-features = false, features = ["tokio"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# TLS for the KDE Connect protocol. Mutual TLS with self-signed certs and
+# trust-on-pairing (TOFU) — there is no CA, so the verifier is custom by design.
+# default-features = false is REQUIRED: tokio-rustls defaults enable aws-lc-rs,
+# which coexists with our "ring" feature on the shared rustls crate and makes the
+# provider ambiguous. rustls then panics at first handshake with "Could not
+# automatically determine the process-level CryptoProvider".
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12", "logging"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "logging"] }
+rustls-pemfile = "2"
+# Already in the tree via rustls; named directly because the unlock challenge needs ECDSA
+# verification and a CSPRNG, and borrowing them transitively would be luck rather than a contract.
+ring = "0.17"
+rcgen = "0.13"
+hex = "0.4"
+# Direct, for the uinput ioctls in orbit-greeter-wake. Already in the tree transitively.
+libc = "0.2"
+sha2 = "0.10"
+# Passphrase handling for remote-initiated screen capture. See `src/screenguard.rs`.
+#
+# `pbkdf2` for a deliberately slow derivation, `hmac` for the challenge-response (so the passphrase itself
+# never crosses the link), and `subtle` for a comparison that does not leak the answer through timing.
+# All three are the RustCrypto implementations already used by the `sha2` in this list.
+hmac = "0.12"
+pbkdf2 = { version = "0.12", default-features = false, features = ["hmac"] }
+subtle = "2"
+# File-transfer chunks ride the control session as base64 inside newline-JSON. The 33%
+# overhead is accepted deliberately for documents and photos (docs/PROTOCOL.md); bulk
+# video is what §2.2's second plane is for, and the `op` vocabulary is already
+# transport-agnostic so moving it later is not a protocol change.
+base64 = "0.22"
+# Only for StreamExt::next on zbus signal streams. zbus exposes signals as a Stream and
+# provides no next() of its own, so this is the minimal way to await one.
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+async-trait = "0.1"
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# NOTE (PROJECT_PLAN §1.2a): `pipewire` is deliberately ABSENT.
+# The crates.io 0.8 release does not build against this machine's PipeWire 1.6.8
+# (libspa bindgen makes spa_pod_builder opaque), and the git crate would mean an
+# unreproducible pin. GStreamer covers capture -> scale -> encode -> decode in one
+# framework, and every required VA-API element was verified present on GStreamer
+# 1.28.6: pipewiresrc, vapostproc, vah264lpenc, vah264dec, vah265enc/dec.
+# Media work therefore goes through GStreamer, added when Phase 5 needs it.
+
+[dev-dependencies]
+# `test-util` only, and only for tests: it gives `#[tokio::test(start_paused = true)]`, which lets a
+# test about a three-second keep-alive interval finish instantly instead of actually waiting three
+# seconds. Without it the timing test either sleeps for real or is not written at all.
+tokio = { version = "1", features = ["test-util"] }

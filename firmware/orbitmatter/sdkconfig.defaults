@@ -1,0 +1,35 @@
+CONFIG_IDF_TARGET="esp32c3"
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+
+# Table A — see partitions.csv. Dual OTA at 1920 KiB per slot.
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+# ── The lean flags, and they are not optional ────────────────────────────────────────────────────
+#
+# Measured on esp-matter's own `light` example: these take the image from 1600.2 KiB to 1480.1 KiB
+# (83.3% -> 77.1% of a slot) and give back 11.6 KiB of DRAM. With Orbit's ~211 KB on top, that is the
+# difference between ~70 KiB and ~190 KiB of headroom. The stock example ships -Og, not -Os, and
+# libesp_stdio.a alone is 154 KB of printf tables.
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+CONFIG_LIBC_NEWLIB_NANO_FORMAT=y
+# Silent asserts were saving flash and costing far more than that in bring-up: a panic printed
+# `assert failed: 0x42128670` and nothing else, so every crash needed an addr2line round trip to say
+# what any normal build would have printed itself. With 458 KiB of slot spare, that is a bad trade.
+# Turn it back on only if the image gets tight.
+# # Silent asserts saved flash and cost far more in bring-up: a panic printed `assert failed:
+# 0x42128670` and nothing else, so every crash needed an addr2line round trip to learn what a normal
+# build would have printed itself. With ~458 KiB of slot spare that is a bad trade. Re-enable only if
+# the image gets tight.
+# CONFIG_COMPILER_OPTIMIZATION_ASSERTIONS_SILENT=y
+# ENABLE_CHIP_SHELL=n belongs here too, once esp-matter is actually linked in — it does not exist as a
+# symbol until then, and setting it now would be silently ignored rather than helpful.
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
+
+# Console on the USB-serial-JTAG, not UART0.
+#
+# The default (`ESP_CONSOLE_UART_DEFAULT`) puts logs on GPIO20/21, which this board does not break out
+# — it has native USB and nothing else. So the first flash produced a node that booted silently: not a
+# fault, just logs going to pins nobody is holding. The secondary-console setting did not carry them
+# either. Bring-up without a log is guesswork, so this is not a preference.
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y

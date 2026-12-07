@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Room Control</string>
+
+    <string name="widget_controls_label">Room Controls</string>
+    <string name="widget_controls_desc">Lights, fan and scenes. No status, so it draws instantly.</string>
+
+    <string name="widget_status_label">Room + Next Timer</string>
+    <string name="widget_status_desc">Controls plus the next scheduled trigger. Tap the header to refresh.</string>
+
+    <string name="widget_light_label">Single Control</string>
+    <string name="widget_light_desc">One button for any single action — pick it when you add the widget.</string>
+</resources>

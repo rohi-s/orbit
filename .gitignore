@@ -1,0 +1,75 @@
+# ── Credentials ──────────────────────────────────────────────────────────────
+# Never committed, whatever else changes.
+docs/password.txt
+**/secrets.h
+**/secrets.env
+**/*.pem
+**/*.key
+**/*.keystore
+**/*.jks
+**/local.properties
+.env
+
+# Device flash dumps. The bootloader-and-NVS region holds whatever the firmware
+# persisted, which can include credentials.
+#
+# The 4 MB factory WLED image in firmware/orbitnode/backup/ is deliberately NOT
+# matched, because it is the recovery path if a flash ever goes wrong. It DOES
+# contain the Wi-Fi password — it was dumped after the board had joined the
+# network. See SECRETS.md before this repository is ever pushed anywhere.
+firmware/**/backup-*-bootloader-nvs.bin
+firmware/**/backup-*-preface.bin
+
+# ── Build output ─────────────────────────────────────────────────────────────
+# 12.3 GB of the 13 GB tree is this. All of it regenerates from source.
+**/target/
+**/build/
+**/.gradle/
+**/managed_components/
+firmware/vc02/*/output/
+**/__pycache__/
+*.pyc
+**/node_modules/
+**/*.apk
+
+# ── Local tooling and scratch ────────────────────────────────────────────────
+tools/.testpeer/received/
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+
+# Hub runtime state. The code is tracked under hub/; its data is not.
+hub/**/*.db
+hub/**/models/
+hub/**/venv/
+hub/**/*.bak*
+
+# ── Added for publication (2026-12-07) ───────────────────────────────────────
+# The 4 MB WLED factory image was dumped after the board had joined the network,
+# so the NVS region inside it holds the Wi-Fi password in clear. It cannot be
+# edited, only withheld. Kept locally as the flash-recovery path; never pushed.
+firmware/orbitnode/backup/*.bin
+
+# Vendor redistributables: a Windows updater, its firmware images and two SDK
+# archives, ~16 MB in all. Third-party binaries, not this project's source, and
+# their licences are not ours to re-publish.
+firmware/vc02/hummingbird-m-update-tool/
+firmware/vc02/*.tar.gz
+firmware/vc02/*.gz
+
+# Built Android packages; they rebuild from source in android/.
+legacy/*.apk
+**/*.aab
+
+# Machine-specific values, kept out of the public tree.
+tools/local.env
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/
+
+# Recordings, captures and sample media that are not part of the source.
+**/*.wav
+**/*.raw
+**/*.pcap

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Cleartext is permitted to the hub and nowhere else.
+
+  Android blocks cleartext HTTP by default from API 28, which is right. Rather than reopening it
+  globally with `usesCleartextTraffic="true"`, this names the one host it is allowed for. The hub is
+  on the LAN and on the tailnet and serves plain HTTP; adding TLS to a single-user box on a private
+  network would be ceremony, but that is no reason to let this app talk cleartext to the internet.
+-->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">192.168.1.10</domain>
+        <domain includeSubdomains="false">100.116.17.38</domain>
+    </domain-config>
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>

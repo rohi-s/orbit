@@ -1,0 +1,9 @@
+{
+  "uuid": "orbit@rohit.local",
+  "name": "Orbit",
+  "description": "Phone/laptop integration. UI only — all real work happens in the orbitd daemon, reached over D-Bus.",
+  "shell-version": ["50"],
+  "version": 1,
+  "settings-schema": "org.gnome.shell.extensions.orbit",
+  "url": "https://github.com/rohit/orbit"
+}

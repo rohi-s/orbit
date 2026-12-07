@@ -1,0 +1,149 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cantarell:wght@400;700&family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap">
+  <style>
+    body { margin: 0; font-family: Cantarell, "Noto Sans", sans-serif; }
+    a { color: #7C3AED; } a:hover { color: #5B21B6; }
+    .num { font-variant-numeric: tabular-nums; }
+  </style>
+</helmet>
+
+<div style="width: 1180px; padding: 40px; background: {{bg}}; color: {{fg}}; display: flex; flex-direction: column; gap: 36px">
+
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <div style="font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: {{dim}}">Orbit design tokens</div>
+    <div style="font-size: 30px; font-weight: 700; letter-spacing: -0.02em">Native structure, one violet accent</div>
+    <div style="font-size: 14px; color: {{dim}}; max-width: 640px; line-height: 1.55">Adwaita on the laptop, Material&nbsp;You on the phone. Violet takes the role <span class="num">#58a6ff</span> held — active, busy, brand. Green, amber and red keep their meanings, because the stylesheet was right: semantic colour is not ours to redecorate.</div>
+  </div>
+
+  <!-- accent ramp -->
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <div style="font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{dim}}">Accent</div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="height: 88px; border-radius: 12px; background: #7C3AED"></div>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <div style="font-size: 13px; font-weight: 700">Base</div>
+          <div class="num" style="font-size: 12px; color: {{dim}}">#7C3AED · fills, primary action</div>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="height: 88px; border-radius: 12px; background: #5B21B6"></div>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <div style="font-size: 13px; font-weight: 700">Dim</div>
+          <div class="num" style="font-size: 12px; color: {{dim}}">#5B21B6 · pressed, hover on light</div>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="height: 88px; border-radius: 12px; background: #A78BFA"></div>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <div style="font-size: 13px; font-weight: 700">On dark</div>
+          <div class="num" style="font-size: 12px; color: {{dim}}">#A78BFA · text and icons on the panel</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- semantic, unchanged -->
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <div style="font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{dim}}">Semantic — carried over from the shipped stylesheet, unchanged</div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+      <div style="display: flex; gap: 10px; align-items: center; padding: 12px; border-radius: 10px; background: {{card}}">
+        <div style="width: 12px; height: 12px; border-radius: 6px; background: #3fb950; flex-shrink: 0"></div>
+        <div style="display: flex; flex-direction: column"><div style="font-size: 13px; font-weight: 700">Connected</div><div class="num" style="font-size: 11px; color: {{dim}}">#3fb950</div></div>
+      </div>
+      <div style="display: flex; gap: 10px; align-items: center; padding: 12px; border-radius: 10px; background: {{card}}">
+        <div style="width: 12px; height: 12px; border-radius: 6px; background: #d29922; flex-shrink: 0"></div>
+        <div style="display: flex; flex-direction: column"><div style="font-size: 13px; font-weight: 700">Disconnected</div><div class="num" style="font-size: 11px; color: {{dim}}">#d29922</div></div>
+      </div>
+      <div style="display: flex; gap: 10px; align-items: center; padding: 12px; border-radius: 10px; background: {{card}}">
+        <div style="width: 12px; height: 12px; border-radius: 6px; background: #ff7b72; flex-shrink: 0"></div>
+        <div style="display: flex; flex-direction: column"><div style="font-size: 13px; font-weight: 700">Urgent</div><div class="num" style="font-size: 11px; color: {{dim}}">#ff7b72</div></div>
+      </div>
+      <div style="display: flex; gap: 10px; align-items: center; padding: 12px; border-radius: 10px; background: {{card}}">
+        <div style="width: 12px; height: 12px; border-radius: 6px; background: #6e7681; flex-shrink: 0"></div>
+        <div style="display: flex; flex-direction: column"><div style="font-size: 13px; font-weight: 700">No daemon</div><div class="num" style="font-size: 11px; color: {{dim}}">#6e7681</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- geometry + type, lifted from stylesheet.css -->
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px">
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <div style="font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{dim}}">Radii — measured from stylesheet.css</div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <sc-for list="{{radii}}" as="r" hint-placeholder-count="5">
+          <div style="display: flex; align-items: center; gap: 14px">
+            <div style="width: 56px; height: 34px; background: {{accentSoft}}; border: 1px solid {{accentLine}}; border-radius: {{r.px}}; flex-shrink: 0"></div>
+            <div class="num" style="font-size: 13px; width: 52px; color: {{fg}}">{{r.px}}</div>
+            <div style="font-size: 13px; color: {{dim}}">{{r.use}}</div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <div style="font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{dim}}">Type</div>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <div style="font-family: Cantarell, sans-serif; font-size: 22px; font-weight: 700">Cantarell — the laptop</div>
+          <div style="font-size: 12px; color: {{dim}}">GNOME's own face. Native by definition, not by imitation.</div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <div style="font-family: 'Roboto Flex', Roboto, sans-serif; font-size: 22px; font-weight: 700">Roboto Flex — the phone</div>
+          <div style="font-size: 12px; color: {{dim}}">Material You's face, for the same reason.</div>
+        </div>
+        <div style="padding: 12px; border-radius: 10px; background: {{card}}; display: flex; flex-direction: column; gap: 4px">
+          <div class="num" style="font-size: 15px; font-weight: 700">2:32 / 7:58 · 87% · 3ms · 29.5fps</div>
+          <div style="font-size: 12px; color: {{dim}}">Tabular numerals everywhere a value changes — lifted from <span class="num">font-feature-settings: "tnum"</span> in the shipped stylesheet, so elapsed time never shuffles as it ticks.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- motion -->
+  <div style="display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 12px; background: {{card}}">
+    <div style="font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: {{dim}}">Motion — constraints already in island.js, not invented here</div>
+    <div style="display: flex; gap: 32px; flex-wrap: wrap">
+      <div style="display: flex; flex-direction: column"><div class="num" style="font-size: 19px; font-weight: 700; color: {{accentText}}">16ms</div><div style="font-size: 12px; color: {{dim}}">every duration is a multiple</div></div>
+      <div style="display: flex; flex-direction: column"><div class="num" style="font-size: 19px; font-weight: 700; color: {{accentText}}">60fps</div><div style="font-size: 12px; color: {{dim}}">the panel's one mode</div></div>
+      <div style="display: flex; flex-direction: column"><div style="font-size: 19px; font-weight: 700; color: {{accentText}}">spring</div><div style="font-size: 12px; color: {{dim}}">it morphs, never pops</div></div>
+      <div style="display: flex; flex-direction: column"><div style="font-size: 19px; font-weight: 700; color: {{accentText}}">still form</div><div style="font-size: 12px; color: {{dim}}">reduced motion degrades, never vanishes</div></div>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+<script data-dc-script data-props='{"dark":{"editor":"boolean","default":true}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.props.dark ?? true;
+    return {
+      dark,
+      bg: dark ? '#191919' : '#fafafa',
+      card: dark ? '#242424' : '#ffffff',
+      fg: dark ? '#f2f0f5' : '#1a1720',
+      dim: dark ? '#9d99a6' : '#6b6672',
+      accentText: dark ? '#A78BFA' : '#7C3AED',
+      accentSoft: dark ? 'rgba(167,139,250,0.16)' : 'rgba(124,58,237,0.10)',
+      accentLine: dark ? 'rgba(167,139,250,0.45)' : 'rgba(124,58,237,0.35)',
+      radii: [
+        { px: '6px',   use: 'clipboard and notification rows' },
+        { px: '12px',  use: 'quick-settings tiles, cards' },
+        { px: '14px',  use: 'the island itself' },
+        { px: '16px',  use: 'the call ring, sitting outside it' },
+        { px: '999px', use: 'media buttons, action chips' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>
